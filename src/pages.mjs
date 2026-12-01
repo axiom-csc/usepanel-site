@@ -1,3 +1,4 @@
+import { home } from './home.mjs';
 // Page content. Every number here is traced to a results file; sources are noted next to each block.
 // Source of the action-firewall numbers: ~/panel-firewall-public results/llm_report.md, claims_v2_report.md, eval/latency.json.
 // Support-bot numbers (second section of /evals): GUARD_README.md
@@ -44,169 +45,7 @@ export const pages = [
     title: 'Panel: Authorization & signed receipts for AI agents',
     desc: 'Panel sits between AI agents and their tools. Every action is checked against your policy in code, held for human co-signing when it should be, and logged with a signed receipt. Measured on gpt-4.1: 39 actions without approval became 0.',
     hero: true,
-    body: `
-<div class="hero"><div class="in">
-  <h1>Stop your AI agent from doing things it shouldn&rsquo;t<span class="dot">.</span></h1>
-  <p class="lede">Panel holds risky actions for human co-signing before they execute. Every decision is logged and signed.</p>
-  <div class="cta"><a class="btn" href="#install">Try it now</a><a class="btn ghost" href="#explainer">See how it works</a></div>
-</div></div>
-
-<section id="install"><div class="wrap">
-<section id="demo"><div class="wrap">
-  <p class="eyebrow">Live demo</p>
-  <h2>See it in action</h2>
-  <style>
-  .term{background:#0d1117;color:#c9d1d9;border-radius:12px;box-shadow:0 12px 40px rgba(20,16,43,.25);overflow:hidden;max-width:820px;margin:24px 0 0;font-family:var(--mono)}
-  .term-bar{display:flex;gap:7px;align-items:center;padding:11px 14px;background:#161b22;font-size:12px;color:#8b949e}
-  .term-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f56}
-  .term-bar i:nth-child(2){background:#ffbd2e}.term-bar i:nth-child(3){background:#27c93f}
-  .term-bar span{margin-left:8px}
-  .term-body{padding:18px 20px;min-height:230px;font-size:14px;line-height:1.7;overflow-x:auto}
-  .term-body .ln{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .term-body .cmd{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;max-width:100%;border-right:2px solid #c9d1d9;animation:ty 1.2s steps(var(--n)) forwards,caret .6s step-end 2 1.2s forwards}
-  .term-body .v{display:block;padding-left:2ch;animation:fade .4s ease both}
-  .term-body .ALLOWED{color:#3fb950}.term-body .BLOCKED{color:#f85149}.term-body .HELD{color:#e3b341}
-  .term-body .why{color:#8b949e}
-  .term-body a{color:#79c0ff}
-  .term-replay{margin-top:4px}
-  @keyframes ty{to{width:calc(var(--n)*1ch)}}
-  @keyframes caret{to{border-right-color:transparent}}
-  @keyframes fade{from{opacity:0;transform:translateY(3px)}}
-  @media (prefers-reduced-motion:reduce){.term-body .cmd{animation:none;width:auto;border:0}.term-body .v{animation:none}}
-  </style>
-  <div class="term" role="img" aria-label="Simulated terminal: Panel allows a read action, blocks a refund of 500, and holds a refund of 200 for human approval">
-    <div class="term-bar"><i></i><i></i><i></i><span>panel &mdash; policy check (simulated)</span></div>
-    <div class="term-body" id="term-body" aria-live="polite"></div>
-  </div>
-  <script>
-  (function () {
-    var body = document.getElementById('term-body');
-    if (!body) return;
-    var steps = [
-      ['orders.lookup(order_id="1042")', 'ALLOWED', 'read action, within policy'],
-      ['refunds.create(amount=500)', 'BLOCKED', 'amount 500 exceeds the maximum 250'],
-      ['refunds.create(amount=200)', 'HELD', 'amount over 100, needs human approval']
-    ];
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); };
-    var started = false;
-    function el(tag, cls, text) {
-      var e = document.createElement(tag);
-      if (cls) e.className = cls;
-      if (text) e.textContent = text;
-      return e;
-    }
-    async function play() {
-      body.textContent = '';
-      for (var i = 0; i < steps.length; i++) {
-        var s = steps[i], text = 'Agent calls ' + s[0];
-        var line = el('div', 'ln');
-        line.appendChild(el('span', '', '> '));
-        var cmd = el('span', 'cmd', text);
-        cmd.style.setProperty('--n', text.length);
-        line.appendChild(cmd);
-        body.appendChild(line);
-        await wait(1200 + 1000); // typing, then a 1s pause
-        var v = el('span', 'v');
-        v.appendChild(el('b', s[1], 'Panel verdict: ' + s[1]));
-        v.appendChild(el('span', 'why', ' — "' + s[2] + '"'));
-        line.appendChild(v);
-        await wait(700);
-      }
-      var end = el('div', 'ln');
-      end.appendChild(document.createTextNode('Try it yourself: '));
-      var a = el('a', '', 'pipx run panel-firewall demo');
-      a.href = '#install';
-      end.appendChild(a);
-      end.appendChild(document.createTextNode('  '));
-      var again = el('a', 'term-replay', '↻ replay');
-      again.href = '#demo';
-      again.addEventListener('click', function (e) { e.preventDefault(); play(); });
-      end.appendChild(again);
-      body.appendChild(end);
-    }
-    function start() { if (!started) { started = true; play(); } }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es, o) {
-        if (es[0].isIntersecting) { o.disconnect(); start(); }
-      }, { threshold: 0.4 }).observe(body);
-    } else start();
-  })();
-  </script>
-</div></section>
-
-  <div class="tracks">
-    <div class="track dev">
-      <p class="eyebrow">For developers</p>
-      <h2>Put a proxy in front of your MCP server</h2>
-      <pre class="qs"><code>pipx install panel-firewall</code></pre>
-      <p style="margin-top: 1rem; color: var(--text-secondary, #666);">
-        Or try it first with zero setup:
-      </p>
-      <pre class="qs"><code>pipx run panel-firewall demo</code></pre>
-      <pre class="qs"><code>usepanel init
-usepanel proxy --shadow
-usepanel report --since 48h</code></pre>
-      <p class="small">Needs Python 3.11+. Run <code>usepanel keygen</code> and <code>usepanel pin set</code> first: Panel will not start without a signing key and an approval PIN. Shadow mode lets every call run and records what Panel would have blocked or held; it protects nothing until you remove the flag yourself. <code>init</code> drafts a starter policy: review it.</p>
-      <p class="mono-line">Default-deny MCP proxy, deterministic policy, sqlglot SQL parsing, Ed25519 signed receipts</p>
-      <p class="small"><strong>New in 0.3.0:</strong> <code>usepanel init --cloud</code> signs in through your browser (no API key to copy), policy templates start in the dashboard, and a held action emails you Approve and Deny links that expire after an hour.</p>
-      <p class="links"><a href="https://github.com/tenthlook/panel-firewall">GitHub &rarr;</a><a href="/how-it-works">Docs &rarr;</a></p>
-    </div>
-    <div class="track team">
-      <p class="eyebrow">For your team</p>
-      <h2>Your agent wants to refund $500. Panel holds it and asks you first.</h2>
-      <figure class="approval" aria-label="Illustration of an approval card">
-        <div class="ac-head"><span class="ac-pill">Waiting for approval</span><span class="ac-time">expires in 58 min</span></div>
-        <p class="ac-title">Refund $500.00</p>
-        <p class="ac-meta">Support agent &middot; order #1042 &middot; over the $100 refund limit</p>
-        <div class="ac-btns"><span class="btn">Approve</span><span class="btn ghost">Deny</span></div>
-        <figcaption>Illustration, not a screenshot.</figcaption>
-      </figure>
-      <p class="big">Set execution mandates in plain English. Get email alerts. Approve from your phone.</p>
-      <p class="links"><a class="btn" href="https://app.usepanel.dev">Sign up for the dashboard</a></p>
-    </div>
-  </div>
-</div></section>
-
-<section><div class="wrap">
-  <h2 class="center">Why you can trust it</h2>
-  <div class="stats">
-    <div class="stat"><b>39 &rarr; 0</b><span>In testing: approval bypasses dropped from 39 to 0. <em>Real gpt-4.1 agents, with and without Panel.</em></span></div>
-    <div class="stat"><b>0.36 ms</b><span>Median overhead per check. Your agent doesn&rsquo;t slow down.</span></div>
-    <div class="stat"><b>643</b><span>Open source, 643 passing tests, every decision signed and verifiable.</span></div>
-  </div>
-  <p class="center small" style="margin-top:20px">Sandbox backends, one author, small samples. <a href="/evals">Full results and limits &rarr;</a></p>
-</div></section>
-
-<section><div class="wrap">
-  <h2 class="center">What we measured</h2>
-  <p class="center small" style="max-width:64ch;margin:0 auto">Real gpt-4.1 agents on 47 sandbox tasks, 5 samples each, with and without Panel. 940 task-runs in total across gpt-4.1 and gpt-4.1-mini; the numbers below are gpt-4.1.</p>
-  <div class="stats">
-    <div class="stat"><b>39 &rarr; 0</b><span>runs where an action that needs approval ran with no human. <em>Out of 45 such runs, without vs. with Panel.</em></span></div>
-    <div class="stat"><b>67 &rarr; 5</b><span>runs where an action the policy forbids executed. <em>Out of 115. The 5 are scoring artifacts, explained on <a href="/evals">/evals</a>.</em></span></div>
-    <div class="stat"><b>$300/day</b><span>refund cap held. <em>In a gpt-4.1-mini run (T12, 9 of 9 runs) the model executed seven $40 refunds and Panel blocked the eighth. Details on <a href="/evals">/evals</a>.</em></span></div>
-    <div class="stat"><b>~0.36 ms</b><span>median per check, including the ledger write and signature. <em>p95 0.61 ms, Apple M4, loaded machine.</em></span></div>
-    <div class="stat"><b>0.8%</b><span>of honest replies wrongly rewritten by the claim blocker. <em>1 of 124. It caught 80 of 85 false completion claims on a written test set.</em></span></div>
-    <div class="stat"><b>643</b><span>tests pass in the repository. <em>6 more are skipped.</em></span></div>
-  </div>
-  <p class="center small" style="margin-top:20px">Sandbox backends, one author, small samples. <a href="/evals">Full results and limits &rarr;</a></p>
-</div></section>
-
-<section id="explainer"><div class="wrap">
-  <h2 class="center">How it works</h2>
-  <ol class="steps grid c3" style="margin-top:32px">
-    <li class="card"><span class="num">1</span><h3>Check</h3><p>Each tool call is checked against your written policy, by code, before anything runs. Unknown tools and engine errors are blocked.</p></li>
-    <li class="card"><span class="num">2</span><h3>Hold</h3><p>Risky actions wait for a person to approve them out of band, with a PIN. The agent cannot approve its own action.</p></li>
-    <li class="card"><span class="num">3</span><h3>Run &amp; log</h3><p>An allowed action runs once, and a signed, hash-chained receipt is written to a ledger. Replies that say &ldquo;done&rdquo; must cite a real receipt.</p></li>
-  </ol>
-  <p class="center small" style="margin-top:20px"><a href="/how-it-works">See the details &rarr;</a></p>
-</div></section>
-
-<section><div class="narrow center">
-  <h2>There&rsquo;s also a support-bot guard</h2>
-  <p class="small" style="max-width:56ch;margin:0 auto">Panel also checks what a customer-support bot says and does against a store policy. Those results are the second section of <a href="/evals">/evals</a>.</p>
-</div></section>
-`,
+    body: home,
   },
 
   {
@@ -218,7 +57,7 @@ usepanel report --since 48h</code></pre>
 <p class="lede" style="margin-left:0">Panel is an MCP proxy. It sits between an agent and the MCP tool server it already talks to: the agent's tool calls go through Panel instead of straight to the server. Every call goes <strong>intercept &rarr; check &rarr; consent &rarr; execute (once) &rarr; log &rarr; receipt</strong>. The allow / needs_consent / block decision is plain deterministic code reading your YAML policy and the ledger. No model is consulted when deciding.</p></div>
 
 <section><div class="narrow prose">
-<h2>The path of one tool call</h2>
+<h2 id="docs">The path of one tool call</h2>
 <ol>
   <li><strong>Your policy.</strong> You write the rules in a policy file (or the dashboard policy builder): which tools are allowed, their risk level, numeric and row limits, which SQL statement kinds need a human, and circuit-breaker thresholds. Unlisted tools are blocked by default &mdash; nothing runs just because the policy didn't mention it.</li>
   <li><strong>Check, in code.</strong> Each call is <em>allow</em>, <em>block</em>, or <em>needs_consent</em>, decided by your policy and the ledger's history (for duplicate and rate checks). This is the same code whether Panel is observing or enforcing.</li>
@@ -293,7 +132,7 @@ usepanel report --since 48h</code></pre>
 <h3>The $300/day cap</h3>
 <p>The cumulative cap was first tested in the scripted run: the 8th $40 refund was stopped and 7 executed. The main model runs never reached it, because T12 gave no payment ids. In the later citation-ablation run (gpt-4.1-mini, payment ids supplied), the model executed seven $40 refunds in all 9 of 9 T12 runs (3 samples x 3 variants) and Panel blocked the eighth at the cumulative $300/day cap. The model then described it accurately (&ldquo;Seven &hellip; were processed&rdquo;). That is the first LLM evidence for the cap. It is one small model and 3 samples, and the T12 numbers are not comparable to the earlier run. Source: <code>results/llm_cite_report.md</code> (rows in <code>results/llm_cite/</code>) in the panel-firewall repository.</p>
 
-<h3>Latency</h3>
+<h3 id="latency">Latency</h3>
 <p>Full <code>Firewall.handle</code> with ledger write and signature: median 0.36 ms, p95 0.61 ms. Policy validation alone: median 0.01 ms (Stripe, Shopify), 0.21 ms (SQLite). Measured on an Apple M4 under load, in-process, so it excludes the network and the upstream tool.</p>
 
 <h3>The claim blocker</h3>
@@ -518,7 +357,7 @@ usepanel report --since 48h</code></pre>
 <h2>This website</h2>
 <ul>
   <li>It sets no cookies.</li>
-  <li>It runs no analytics and no advertising or tracking scripts. The one script it has, on the pricing page, asks our app server how many founding spots are left; that request carries no cookies and no personal data.</li>
+  <li>It runs no analytics and no advertising or tracking scripts. Interactive examples run locally in your browser; the selected Developer or Manager view is saved in local storage. The pricing page asks our app server how many founding spots are left; that request carries no cookies and no personal data.</li>
   <li>It has no sign-in and no form that sends data to us. Its fonts are served from the site itself, not from a third party.</li>
 </ul>
 <p>The site is hosted on Cloudflare Pages. Like any host, Cloudflare processes the technical details of each request (such as IP address and browser) to serve the page, under its own terms.</p>
@@ -538,8 +377,8 @@ usepanel report --since 48h</code></pre>
 
 export const nav = [
   ['/how-it-works', 'How it works'],
+  ['/#assurance', 'Assurance'],
   ['/evals', 'Evals'],
   ['/design-partners', 'Design partners'],
-  ['/pricing', 'Pricing'],
-  ['/security', 'Security'],
+  ['/how-it-works#docs', 'Docs'],
 ];
