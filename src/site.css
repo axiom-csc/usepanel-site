@@ -15,3 +15,36 @@
 .code, .policy-preview, .receipt pre, #setup-panel .code { font-family:var(--sans); font-size:13px; line-height:1.7; }
 .mono, code, pre, .version, .telemetry { font-family:var(--sans); }
 .console-top, .setup-code-head { letter-spacing:.025em; }
+
+/* Open paper layout: surfaces are separated by space and tone, never rules. */
+main,.hdr,.ftr,.hero-band,.proof-strip,.band,.engineering-band,.audit-band,
+.hero-product,.inspector,.inspector-tabs,.engineering-panel+.engineering-panel,
+.setup-card,.setup-tabs,.approval-card,.state-line,.receipt,.step-row,
+.chain-block,.audit-card,.card,.stat,.note,.qs,.tbl,td,th,dialog,dialog nav a,
+main>section:not([class]),.plan-list li { border:0!important; }
+main,.hdr,.ftr { max-width:1160px; }
+.hdr { min-height:92px; }
+.hero-product,.inspector,.setup-card,.audit-card,.card,.stat,.note,.qs,.tbl,
+.approval-card { box-shadow:none; }
+.hero-product,.setup-card,.audit-card,.card,.stat,.note,.qs,.tbl { background:#fff; }
+.console-top,.console-foot,.setup-tabs,.proof-strip,.proof-strip>div,.inspector-tabs,
+.engineering-panel+.engineering-panel { border:0!important; }
+.proof-strip { gap:1px; background:var(--paper); padding:1px 0; }
+.proof-strip>div { background:#fff; }
+.state-line,.step-row { background:#f8f8f7; border-radius:5px; padding:12px; margin:8px 0; }
+.receipt { background:#f8f8f7; border-radius:5px; padding:12px; }
+.hero-product { background:#fff; }
+input,textarea,select,.install-command,.quickjump,.modeseg,.chips button,
+.modeseg button[aria-pressed=true],.btn,.btn.ghost,.install-command button,
+.install-command a,dialog .close { border:0!important; box-shadow:none!important; }
+input,textarea,select { background:#f4f4f3; }
+.install-command { background:#f4f4f3; }
+.install-command button,.install-command a { background:#fff; }
+.chips button { background:#f4f4f3; }
+.chips button:hover,.chips button[aria-pressed=true] { background:#e9e9e6; }
+.modeseg { background:#efefec; }
+.modeseg button[aria-pressed=true] { background:#fff; }
+.quickjump { background:#efefec; }
+.code { border:0!important; background:#f4f4f3; }
+.flamebar,.muted-bar { border-radius:99px; overflow:hidden; }
+@media(max-width:760px){.proof-strip{gap:1px}.proof-strip>div:nth-child(3),.proof-strip>div:nth-child(4){border:0!important}}

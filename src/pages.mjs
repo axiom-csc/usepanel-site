@@ -32,7 +32,7 @@ Your name and role:
 
 How many client workspaces do you expect?
 
-What do your AI agents do, and which tools can they use?
+What do your autonomous workflows do, and which tools can they use?
 
 Anything else we should know:
 `;
@@ -42,8 +42,8 @@ export const EARLY = mail('Panel early access');
 export const pages = [
   {
     path: '/',
-    title: 'Panel: Authorization & signed receipts for AI agents',
-    desc: 'Panel sits between AI agents and their tools. Every action is checked against your policy in code, held for human co-signing when it should be, and logged with a signed receipt. Measured on gpt-4.1: 39 actions without approval became 0.',
+    title: 'Panel: Authorization & signed receipts for autonomous operations',
+    desc: 'Panel sits between autonomous workflows and their tools. Every action is checked against your policy in code, held for human co-signing when it should be, and logged with a signed receipt. Measured on gpt-4.1: 39 actions without approval became 0.',
     hero: true,
     body: home,
   },
