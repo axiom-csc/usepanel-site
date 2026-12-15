@@ -306,3 +306,8 @@
 .home .hero-stats>div:first-child{padding-left:0!important;border-left:0}
 .home .hero-band .hero-stats .fig{font-size:clamp(28px,2.4vw,34px)!important}
 @media(max-width:700px){.home .hero-stats{margin-inline:0!important;padding:0!important}.home .hero-stats>div,.home .hero-stats>div:first-child{padding:0 0 0 16px!important}}
+
+/* no pills: buttons and chips get the same 8px corners as the subpages and the app */
+.home .btn,.home .hero-actions .btn,.home .hdr .btn{border-radius:8px!important}
+.home .chips button{border-radius:8px!important}
+.home .pill,.home .white-band .plan .pill{border-radius:6px!important}

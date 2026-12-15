@@ -205,7 +205,7 @@
 .docs .rcpts code{background:none!important;border:0!important;padding:0!important;font-size:13.5px!important}
 .docs .recpic,.docs .pic{height:auto!important;overflow:visible!important;display:block}
 .docs .recpic img,.docs .pic img{width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;object-fit:initial!important;aspect-ratio:auto!important}
-.docs .plan .pill{display:inline-block;font-size:12.5px;font-weight:550;border-radius:999px;padding:1px 9px;border:1px solid;margin-bottom:8px}
+.docs .plan .pill{display:inline-block;font-size:12.5px;font-weight:550;border-radius:6px;padding:1px 9px;border:1px solid;margin-bottom:8px}
 .docs .plan .ok .pill{color:#166534;border-color:#86c79e;background:#f0faf3}
 .docs .plan .no .pill{color:#b42318;border-color:#f0a8a1;background:#fef3f2}
 .docs .plan .hand .pill{color:#52525b;border-color:#d4d4d8;background:#fff}
