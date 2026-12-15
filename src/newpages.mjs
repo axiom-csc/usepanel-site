@@ -19,7 +19,7 @@ export const pages = [
     desc: 'Where Panel sits, what it sees, what leaves your environment (nothing by default), how it fails per action class, and its latency with hardware and method.',
     body: `${head('Where Panel sits, what it sees, what leaves', 'Panel is an enforcement point you run next to the things an agent can do. This page is the data-flow and failure model, stated so you can check it against the code.')}
 <section><div class="narrow prose">
-<h2>Where it sits</h2>
+<h2 id="docs">Where it sits</h2>
 <pre tabindex="0">agent ──action──▶ Panel enforcement point ──▶ the system of record (payments, database, API)
                     │  1. check against the signed policy it already holds (local, deterministic)
                     │  2. reserve any cumulative amount in the same write as the check
