@@ -3,12 +3,13 @@ export const home = `
   <div class="hero-copy">
     <h1 class="hero-h1">Your agents can<br>move money.</h1>
     <p class="lede">Panel decides before they act, proves every decision, and undoes what gets through.</p>
-    <div class="hero-bottom"><div class="install-command" data-developer><code>$ pipx install panel-firewall</code><button type="button" data-copy="pipx install panel-firewall">Copy</button></div>
-    <div class="hero-actions"><a class="btn" href="#split">See the attack it stops ↓</a><a class="text-link" href="/how-it-works">Read the architecture</a></div>
-    <div class="hero-stats"><div><span class="fig">1.15 ms</span><span>p50 per decision, 3.1 ms p95. <a href="/how-it-works#latency">Method</a></span></div><div><span class="fig">1,099</span><span>tests passing, 7 skipped</span></div><div><span class="fig">3 of 3</span><span>sample logs judged correctly</span></div></div></div>
+    <div class="hero-actions"><a class="btn" href="#split">See the attack it stops ↓</a><a class="btn ghost" href="/how-it-works">Read the architecture</a></div>
+    <div class="install-command" data-developer><code><span class="prompt" aria-hidden="true">$</span> pipx install panel-firewall</code><button type="button" data-copy="pipx install panel-firewall">Copy</button></div>
   </div>
+  <div class="hero-stage">
   <div class="hero-product" id="demo" data-ui>
     <div class="console-top"><span>Policy workspace</span><span class="mono">sandbox / local</span></div>
+    <div class="hp-body">
     <div class="rule-builder">
       <label for="rule-input">Tell Panel a rule in plain English</label>
       <form id="rule-form" class="input-row"><input id="rule-input" value="Hold any refund over $50" required maxlength="180"><button class="btn" type="submit">Apply rule</button></form>
@@ -30,8 +31,11 @@ unlisted_tools: block</pre>
       <p id="decision-message" class="small" role="status"></p>
       <details class="receipt" id="receipt" hidden><summary id="receipt-label">View signed receipt</summary><pre class="code" id="receipt-json"></pre></details>
     </div>
+    </div>
     <div class="console-foot"><span class="mono">agent → panel → tool</span><span>Fail closed. Every time.</span></div>
   </div>
+  </div>
+  <div class="hero-stats"><div><span class="fig">1.15 ms</span><span>p50 per decision, 3.1 ms p95. <a href="/how-it-works#latency">Method</a></span></div><div><span class="fig">1,099</span><span>tests passing, 7 skipped</span></div><div><span class="fig">3 of 3</span><span>sample logs judged correctly</span></div></div>
 </section>
 <section class="dark-band" id="split">
  <div class="split-grid">
@@ -63,20 +67,20 @@ no inverse
  <div class="verify-grid">
   <div class="chainwidget" role="img" aria-label="Receipt chain after one receipt was edited: chain broken at receipt 6, receipts 6 and 7 failed, the other six verified.">
    <p class="broken">Chain broken<br>at receipt #6</p>
-   <ol class="rcpts"><li class="ok"><b>#8</b><span>payments.refund <i>ALLOWED</i></span><em>verified</em></li><li class="bad"><b>#7</b><span>panel.transaction <i>ALLOWED</i></span><em>FAILED</em></li><li class="bad"><b>#6</b><span>email.send_receipt <i>BLOCKED</i></span><em>FAILED</em></li><li class="ok"><b>#5</b><span>payments.refund <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#4</b><span>email.send_receipt <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#3</b><span>payments.refund <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#2</b><span>email.send_receipt <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#1</b><span>payments.refund <i>NEEDS_CONSENT</i></span><em>verified</em></li></ol></div>
+   <ol class="rcpts"><li class="ok"><b>#8</b><span><code>payments.refund</code> <i>ALLOWED</i></span><em>verified</em></li><li class="bad"><b>#7</b><span><code>panel.transaction</code> <i>ALLOWED</i></span><em>FAILED</em></li><li class="bad"><b>#6</b><span><code>email.send_receipt</code> <i>BLOCKED</i></span><em>FAILED</em></li><li class="ok"><b>#5</b><span><code>payments.refund</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#4</b><span><code>email.send_receipt</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#3</b><span><code>payments.refund</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#2</b><span><code>email.send_receipt</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#1</b><span><code>payments.refund</code> <i>NEEDS_CONSENT</i></span><em>verified</em></li></ol></div>
   <div class="verify-copy"><h2>Change one receipt. Watch it fail.</h2>
    <p>The kit is one dependency-free script, Python 3.9 or later. Verification is recomputed from the signed bytes: signature, link to the previous receipt, and detail hash.</p>
    <p class="bigfig"><span class="fig">3 of 3</span>sample logs judged correctly: the good one passes, and the tampered and truncated copies fail.</p>
-   <a class="btn" href="/verify">Download the verify kit</a>
-   <figure class="pic recpic"><img src="/assets/img/receipts.png" width="1568" height="695" alt="The product's own receipt timeline after one receipt was edited: a red CHAIN BROKEN badge, two receipts marked FAILED and the rest verified." loading="lazy"><figcaption>The same break in the product's own timeline.</figcaption></figure></div>
+   <a class="btn" href="/verify">Download the verify kit</a></div>
  </div>
+ <figure class="pic recpic"><img src="/assets/img/receipts.png" width="1568" height="695" alt="The product's own receipt timeline after one receipt was edited: a red CHAIN BROKEN badge, two receipts marked FAILED and the rest verified." loading="lazy"><figcaption>The same break in the product's own timeline.</figcaption></figure>
 </section>
 <section class="white-band" id="recover">
  <h2>Recovery is a plan you can read.</h2>
  <p class="lead">Panel plans the undo before anything runs, and lists what it cannot do instead of pretending.</p>
  <div class="plan">
-  <div><h3>Can be undone</h3><p><strong>3 × payments.refund.</strong> Each has a reverse step, payments.reverse_refund, written into the plan.</p></div>
-  <div><h3>Cannot be undone</h3><p><strong>3 × email.send_receipt.</strong> A sent email cannot be unsent. The plan marks these irreversible: no inverse exists.</p></div>
+  <div><h3>Can be undone</h3><p><strong>3 × <code>payments.refund</code>.</strong> Each has a reverse step, <code>payments.reverse_refund</code>, written into the plan.</p></div>
+  <div><h3>Cannot be undone</h3><p><strong>3 × <code>email.send_receipt</code>.</strong> A sent email cannot be unsent. The plan marks these irreversible: no inverse exists.</p></div>
   <div><h3>Needs a person</h3><p><strong>The irreversible steps, and the run itself.</strong> Manual remediation is listed for a human. Nothing runs from the page; a plan runs only from a confirmed command.</p></div>
  </div>
  <div class="plan-pics">
