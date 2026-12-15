@@ -20,13 +20,28 @@ export const pages = [
     body: `${head('Where Panel sits, what it sees, what leaves', 'Panel is an enforcement point you run next to the things an agent can do. This page is the data-flow and failure model, stated so you can check it against the code.')}
 <section><div class="narrow prose">
 <h2 id="docs">Where it sits</h2>
-<pre tabindex="0">agent ──action──▶ Panel enforcement point ──▶ the system of record (payments, database, API)
-                    │  1. check against the signed policy it already holds (local, deterministic)
-                    │  2. reserve any cumulative amount in the same write as the check
-                    │  3. hold for a person, or block, or execute once
-                    │  4. capture before/after state, write a signed receipt
-                    ▼
-        local ledger + receipts  ──(optional)──▶  hosted inbox and archive</pre>
+<div class="flow" role="img" aria-label="An agent's action goes to the Panel enforcement point, which checks it against the signed policy it already holds, reserves any cumulative amount in the same write as the check, holds it for a person or blocks it or executes it once, then captures before and after state and writes a signed receipt. Allowed actions go on to the system of record. Receipts go to the local ledger, and optionally to the hosted inbox and archive.">
+ <div class="flow-row">
+  <div class="node">agent</div>
+  <div class="edge"><span>action</span></div>
+  <div class="node node-panel"><b>Panel enforcement point</b>
+   <ol>
+    <li>check against the signed policy it already holds (local, deterministic)</li>
+    <li>reserve any cumulative amount in the same write as the check</li>
+    <li>hold for a person, or block, or execute once</li>
+    <li>capture before/after state, write a signed receipt</li>
+   </ol>
+  </div>
+  <div class="edge"></div>
+  <div class="node">the system of record <small>(payments, database, API)</small></div>
+ </div>
+ <div class="flow-down"></div>
+ <div class="flow-row flow-row-b">
+  <div class="node">local ledger + receipts</div>
+  <div class="edge"><span>optional</span></div>
+  <div class="node node-dim">hosted inbox and archive</div>
+ </div>
+</div>
 <p>Integrations route actions through it: an MCP proxy, native connectors (Stripe test mode, Shopify development stores, SQLite) and a Python library. MCP is one way in; the decision engine is the same for all of them.</p>
 
 <h2>What it sees</h2>

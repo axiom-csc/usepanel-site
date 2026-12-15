@@ -1,0 +1,141 @@
+/* Subpages (html.docs): the homepage's type and surfaces. Nothing sits as bare text on the page ground:
+   the title sits on a header band, every section on its own sheet, code on a terminal, tables in a frame. */
+
+@font-face{font-family:"Geist";src:url("/assets/fonts/geist-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("/assets/fonts/geist-mono-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+.docs{
+  --sans:"Geist",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --line:rgba(17,17,19,.09); --line-2:rgba(17,17,19,.14);
+  --fg-2:#52525b; --fg-3:#63636b; --col:960px;
+  --shadow-sheet:0 1px 2px rgba(16,24,40,.05),0 12px 32px -18px rgba(16,24,40,.16);
+}
+.docs body{font-family:var(--sans);-webkit-font-smoothing:antialiased;background:var(--paper)}
+.docs h1,.docs h2,.docs h3{font-family:var(--sans);font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+.docs code,.docs pre,.docs .mono,.docs kbd{font-family:var(--mono)!important;letter-spacing:0}
+.docs main code{font-size:.88em!important;background:#f1f1ef;border:1px solid var(--line);border-radius:5px;padding:.05em .35em;color:var(--ink)}
+.docs main pre code{background:none;border:0;padding:0;color:inherit}
+.docs :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.docs main a:not(.btn){text-decoration-color:rgba(17,17,19,.3);text-underline-offset:3px}
+.docs main a:not(.btn):hover{text-decoration-color:var(--ink)}
+
+/* buttons, same as the homepage */
+.docs .btn{border-radius:999px!important;font-weight:550;min-height:40px;padding:10px 18px}
+.docs .btn:not(.ghost){background:var(--accent)!important;color:#fff!important;border:1px solid var(--accent)!important}
+.docs .btn.ghost{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line-2)!important}
+.docs .hdr .btn{min-height:36px;padding:8px 16px}
+
+/* page title on a header band */
+.docs main{padding-bottom:clamp(56px,7vw,104px)}
+.docs .page-head{position:relative;isolation:isolate;margin:0 calc(-1*var(--pad)) clamp(28px,3.5vw,48px)!important;padding:clamp(48px,6vw,88px) var(--pad) clamp(40px,5vw,64px)!important;background:#fff;border-bottom:1px solid var(--line);max-width:none!important}
+.docs .page-head::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 50% 90% at 85% 0%,rgba(33,64,216,.08),transparent 70%)}
+.docs .page-head>*{max-width:var(--col)!important;margin-inline:auto!important}
+.docs .page-h1{font-size:clamp(34px,4.2vw,56px)!important;line-height:1.04!important;letter-spacing:-.04em!important;margin-bottom:18px!important;text-wrap:balance}
+.docs .page-head .lede{font-size:clamp(17px,1.4vw,20px)!important;line-height:1.5;color:var(--fg-2)!important;max-width:var(--col)!important}
+.docs .page-head .lede+*{margin-top:12px}
+
+/* every section on its own sheet */
+.docs main>section:not([class]){padding:0!important;border:0!important}
+.docs .narrow{padding-inline:0!important}
+.docs .prose.sheets{display:grid;gap:16px;max-width:var(--col);margin:0 auto 16px}
+.docs .sheet{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(24px,3vw,40px);box-shadow:var(--shadow-sheet);min-width:0}
+.docs .sheet>:first-child{margin-top:0!important}
+.docs .sheet>:last-child{margin-bottom:0!important}
+.docs .sheet h2{font-size:clamp(22px,1.9vw,28px)!important;line-height:1.15;margin:0 0 14px!important;max-width:none}
+.docs .sheet h3{font-size:18px!important;margin:28px 0 10px!important}
+.docs .sheet p,.docs .sheet li{font-size:16px!important;line-height:1.65;color:#3f3f46!important;max-width:72ch}
+.docs .sheet strong{color:var(--ink)}
+.docs .sheet ul,.docs .sheet ol{padding-left:0;margin:0 0 16px;list-style:none}
+.docs .sheet li{position:relative;padding-left:22px;margin:0 0 10px}
+.docs .sheet ul>li::before{content:"";position:absolute;left:4px;top:.68em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+.docs .sheet ol{counter-reset:n}
+.docs .sheet ol>li{counter-increment:n;padding-left:32px}
+.docs .sheet ol>li::before{content:counter(n);position:absolute;left:0;top:.15em;width:22px;height:22px;border-radius:7px;background:#eef1fd;color:var(--accent);font:600 12px/22px var(--sans);text-align:center}
+.docs .sheet .small,.docs .sheet .meta{font-size:14px!important;color:var(--fg-3)!important}
+
+/* code: a dark terminal */
+.docs main pre{background:#111318!important;color:#e4e4e7!important;border:0!important;border-radius:12px;padding:18px 20px!important;font-size:13.5px!important;line-height:1.7!important;overflow-x:auto;white-space:pre;margin:16px 0!important;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+
+/* tables: framed, tinted header, quiet rows */
+.docs .table-wrap,.docs .tbl{border:1px solid var(--line)!important;border-radius:12px;overflow:auto;margin:18px 0!important;background:#fff}
+.docs main table{width:100%;border-collapse:collapse;font-size:14.5px}
+.docs main th,.docs main td{padding:12px 16px!important;text-align:left;vertical-align:top;border:0!important;border-top:1px solid var(--line)!important;color:#3f3f46}
+.docs main thead th{background:#f6f6f4;color:var(--fg-2);font-weight:550;font-size:13px;border-top:0!important}
+.docs main tbody th{color:var(--ink);font-weight:550}
+.docs .note{background:#f6f6f4!important;border:1px solid var(--line)!important;border-radius:12px;padding:16px 20px!important}
+
+/* architecture diagram */
+.docs .flow{background:#f8f8f6;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.4vw,28px);margin:6px 0 18px}
+.docs .flow-row{display:grid;grid-template-columns:auto minmax(28px,64px) minmax(0,1.6fr) minmax(28px,48px) minmax(0,1fr);align-items:center}
+.docs .flow-row-b{grid-template-columns:auto minmax(28px,80px) auto;justify-content:start;margin-left:calc(var(--flow-x,0px))}
+.docs .node{background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.docs .node small{display:block;color:var(--fg-3);font-size:13px}
+.docs .node-panel{border-color:rgba(33,64,216,.45);box-shadow:0 0 0 4px rgba(33,64,216,.07);padding:14px 16px}
+.docs .node-panel b{display:block;font-weight:600;margin-bottom:8px}
+.docs .node-panel ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.docs .node-panel li{counter-increment:s;position:relative;padding-left:26px!important;margin:0 0 6px!important;font-size:14px!important;line-height:1.45;color:#3f3f46!important}
+.docs .node-panel li::before{content:counter(s)!important;position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:6px;background:#eef1fd;color:var(--accent);font:600 11px/18px var(--sans);text-align:center}
+.docs .node-dim{background:transparent;border-style:dashed;color:var(--fg-2)}
+.docs .edge{position:relative;height:2px;background:var(--fg-3);margin:0 6px}
+.docs .edge::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--fg-3);border-right:0}
+.docs .edge span{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:12.5px;color:var(--fg-3);white-space:nowrap;font-family:var(--mono)}
+.docs .flow-down{width:2px;height:28px;background:var(--fg-3);margin:6px 0 6px 40%;position:relative}
+.docs .flow-down::after{content:"";position:absolute;left:-4px;bottom:-1px;border:5px solid transparent;border-top:7px solid var(--fg-3);border-bottom:0}
+@media(max-width:800px){
+  .docs .flow-row,.docs .flow-row-b{grid-template-columns:1fr;gap:0}
+  .docs .edge{width:2px;height:22px;margin:4px 0 4px 24px}
+  .docs .edge::after{right:auto;top:auto;left:-4px;bottom:-1px;border:5px solid transparent;border-top:7px solid var(--fg-3);border-bottom:0}
+  .docs .edge span{left:12px;bottom:auto;top:50%;transform:translateY(-50%)}
+  .docs .flow-down{margin-left:24px}
+}
+
+/* sections that are already composed (how-it-works bands): put them on a sheet too */
+.docs main>section.band{max-width:var(--col);margin:0 auto 16px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:16px;padding:clamp(24px,3vw,40px)!important;box-shadow:var(--shadow-sheet)}
+.docs main>section.band h2{font-size:clamp(22px,1.9vw,28px)!important;margin:0 0 12px!important}
+.docs main>section.band .section-head{display:block!important;margin-bottom:20px}
+.docs main>section.band .section-head p{color:var(--fg-2)!important;font-size:16px!important;margin-top:4px}
+.docs main>section.band .pic{margin:20px 0 0!important;overflow:visible!important}
+.docs main>section.band .pic img{width:100%!important;min-width:0!important;max-width:100%!important;border-radius:10px;border:1px solid var(--line-2);box-shadow:none}
+
+/* pricing: three real cards (a homepage rule had turned each card into a 3-column grid) */
+.docs .wrap{max-width:var(--col);margin:0 auto;padding-inline:0!important}
+.docs .plans{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;margin:0 0 16px!important}
+.docs .card.plan{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:0!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:16px;padding:28px!important;box-shadow:var(--shadow-sheet)}
+.docs .card.plan:nth-child(2){border-color:rgba(33,64,216,.45)!important;box-shadow:0 0 0 4px rgba(33,64,216,.06),var(--shadow-sheet)}
+.docs .card.plan h2{font-size:15px!important;letter-spacing:0;color:var(--fg-2);font-weight:550;margin:0 0 10px!important}
+.docs .card.plan .price{margin:0 0 10px!important}
+.docs .card.plan .price b{font-size:40px!important;letter-spacing:-.04em;font-weight:600}
+.docs .card.plan .price span{color:var(--fg-3);font-size:15px}
+.docs .card.plan .small{font-size:15px!important;color:var(--fg-2)!important;margin-bottom:16px}
+.docs .plan-list{list-style:none;padding:16px 0 0!important;margin:0 0 24px!important;border-top:1px solid var(--line)!important;flex:1}
+.docs .plan-list li{position:relative;padding-left:22px;margin:0 0 10px;font-size:15px!important;color:#3f3f46}
+.docs .plan-list li::before{content:"";position:absolute;left:2px;top:.45em;width:10px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.docs .card.plan .btn{align-self:stretch;height:auto!important;flex:none!important;writing-mode:horizontal-tb!important}
+.docs .card.plan .plan-note{margin:10px 0 0!important;font-size:13px!important}
+.docs .founding{margin:0!important}
+
+/* the design-partners call to action */
+.docs .cta{margin-top:20px}
+
+/* footer stays as it is, with the same type */
+.docs .ftr{font-family:var(--sans)}
+
+@media(max-width:900px){
+  .docs .plans{grid-template-columns:1fr!important}
+}
+@media(max-width:700px){
+  .docs .sheet{padding:22px 20px;border-radius:14px}
+  .docs main>section.band{padding:22px 20px!important}
+}
+.docs .sheet .node-panel li{counter-increment:s!important;padding-left:26px!important}
+.docs .card.plan .price b{color:var(--ink)!important}
+.docs .founding{margin:0 auto 16px!important}
+.docs .plan-list li{margin:0 0 8px!important;line-height:1.5}
+.docs .page-head.narrow{padding-inline:var(--pad)!important}
+.docs .page-head .lede{max-width:68ch!important;margin-inline:0!important}
+.docs .page-head>.lede{margin-inline:auto!important}
+.docs .page-head>.lede{max-width:min(var(--col),68ch)!important;margin-left:max(0px,calc((100% - var(--col))/2))!important;margin-right:auto!important}
+.docs .card.plan h2{font-size:22px!important;color:var(--ink)!important;letter-spacing:-.02em;font-weight:600;margin:0 0 6px!important}
+.docs main .sheet p{max-width:68ch}
+@media(max-width:600px){.docs .page-h1{font-size:28px!important;line-height:1.1!important}}
