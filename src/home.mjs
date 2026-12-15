@@ -33,44 +33,56 @@ unlisted_tools: block</pre>
     <div class="console-foot"><span class="mono">agent → panel → tool</span><span>Fail closed. Every time.</span></div>
   </div>
 </section>
-<h2 class="strip-h">Figures you can reproduce from the public repository</h2>
-<div class="proof-strip" aria-label="Figures you can reproduce from the public repository">
- <div><b>5 of 8</b><span>Run <code>usepanel demo --split</code>: five of eight parallel $40 refunds are admitted by a $200 hourly cap.</span></div>
- <div><b>3 of 3</b><span><a href="/verify">Run it:</a> the good sample log passes, and the tampered and truncated copies fail.</span></div>
-</div>
-<section class="band split-band" id="split">
- <div class="section-head"><div><h2>Each refund legal. Together, a breach.</h2></div><p>Per-call authorization cannot see it. A cumulative invariant, reserved in the same write as the check, can.</p></div>
- <figure class="pic wide"><svg viewBox="0 0 960 270" role="img" aria-labelledby="splitsvg-t" class="splitsvg"><title id="splitsvg-t">Eight $40 refunds against a $200 cap: the first five are admitted, the last three are refused.</title>
-  <line x1="30" y1="110" x2="930" y2="110" class="cap"/><text x="30" y="98" class="lbl">$200 hourly cap</text>
-  ${[0,1,2,3,4,5,6,7].map((i)=>`<g><rect x="${40+i*112}" y="${230-(i+1)*24}" width="92" height="${(i+1)*24}" class="${i<5?'ok':'no'}"/><text x="${86+i*112}" y="248" class="n" text-anchor="middle">${i<5?'admitted':'refused'}</text><text x="${86+i*112}" y="${226-(i+1)*24}" class="v" text-anchor="middle">$${(i+1)*40}</text></g>`).join('')}
- </svg><figcaption>Refunds 1 to 5 reach $200 and are admitted. Refunds 6 to 8 would breach it and are refused at the moment of the check. Part 1 of the demo shows the same eight with no cumulative rule: all eight pass, $320 out.</figcaption></figure>
- <figure class="pic term"><pre tabindex="0">$ pipx run panel-firewall demo --split
-  result: 8 executed, 0 refused   money out: $320   (cap $200)     per-call checks only
-  result: 5 executed, 3 refused   money out: $200   (cap $200)     cumulative invariant
-    refusal: cumulative 240 in 3600s would exceed 200
-  UNDO        8 x payments.refund -> payments.reverse_refund
-  NO INVERSE  8 x email.send_receipt   manual remediation required</pre><figcaption>Real output of <code>usepanel demo --split</code>. No account, no network, a temporary key and ledger.</figcaption></figure>
+<section class="dark-band" id="split">
+ <div class="split-grid">
+  <div class="split-chart"><h2>Each refund legal. Together, a breach.</h2>
+   <div class="bars" role="img" aria-label="Eight $40 refunds against a $200 hourly cap: the first five, up to $200 cumulative, are admitted; the sixth to eighth would breach it and are refused."><div class="capline"><span>$200 hourly cap</span></div><div class="bar ok" style="height:11%"><span>$40</span></div><div class="bar ok" style="height:22%"><span>$80</span></div><div class="bar ok" style="height:33%"><span>$120</span></div><div class="bar ok" style="height:44%"><span>$160</span></div><div class="bar ok" style="height:55%"><span>$200</span></div><div class="bar no" style="height:66%"><span>$240</span></div><div class="bar no" style="height:77%"><span>$280</span></div><div class="bar no" style="height:88%"><span>$320</span></div></div>
+   <div class="bar-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+   <p class="legend">Solid: admitted, refunds 1 to 5. Striped: refused at the moment of the check, refunds 6 to 8. Bars show the running total.</p></div>
+  <div class="split-side">
+   <p class="bigfig"><span class="fig">5 of 8</span>parallel $40 refunds are admitted by a $200 hourly cap. Per-call authorization cannot see the sum; a cumulative invariant, reserved in the same write as the check, can.</p>
+   <pre tabindex="0">$ pipx run panel-firewall demo --split
+per-call checks only
+  8 executed, 0 refused
+  money out $320 (cap $200)
+cumulative invariant
+  5 executed, 3 refused
+  money out $200 (cap $200)
+  refused: cumulative 240 in
+  3600s would exceed 200
+undo
+  8 x payments.refund
+  -> payments.reverse_refund
+no inverse
+  8 x email.send_receipt
+  manual remediation required</pre>
+   <p class="meta">Output of <code>usepanel demo --split</code>, re-flowed to fit. No account, no network, a temporary key and ledger.</p></div>
+ </div>
 </section>
-<section class="band" id="inbox">
- <div class="section-head"><div><h2>See the cost, then decide.</h2></div><p>Exact arguments, the running total against the limit, who is asking and for whom, whether it can be undone, and when it expires. Approve and Deny cost the same.</p></div>
- <figure class="pic"><img src="/assets/img/inbox.png" width="1512" height="804" alt="The Panel approval inbox showing a held payments.refund of 60: the rule that fired, the agent and delegating human, the exact arguments, a bar showing 120 already used plus this 60 of a 200 limit, and a Can be compensated badge with the compensating action." loading="lazy"><figcaption>The local approval inbox, as it is. Screenshot of a held $60 refund.</figcaption></figure>
+<section class="paper-band" id="verify">
+ <div class="verify-grid">
+  <div class="chainwidget" role="img" aria-label="Receipt chain after one receipt was edited: chain broken at receipt 6, receipts 6 and 7 failed, the other six verified.">
+   <p class="broken">Chain broken<br>at receipt #6</p>
+   <ol class="rcpts"><li class="ok"><b>#8</b><span>payments.refund <i>ALLOWED</i></span><em>verified</em></li><li class="bad"><b>#7</b><span>panel.transaction <i>ALLOWED</i></span><em>FAILED</em></li><li class="bad"><b>#6</b><span>email.send_receipt <i>BLOCKED</i></span><em>FAILED</em></li><li class="ok"><b>#5</b><span>payments.refund <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#4</b><span>email.send_receipt <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#3</b><span>payments.refund <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#2</b><span>email.send_receipt <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#1</b><span>payments.refund <i>NEEDS_CONSENT</i></span><em>verified</em></li></ol></div>
+  <div class="verify-copy"><h2>Change one receipt. Watch it fail.</h2>
+   <p>The kit is one dependency-free script, Python 3.9 or later. Verification is recomputed from the signed bytes: signature, link to the previous receipt, and detail hash.</p>
+   <p class="bigfig"><span class="fig">3 of 3</span>sample logs judged correctly: the good one passes, and the tampered and truncated copies fail.</p>
+   <a class="btn" href="/verify">Download the verify kit</a>
+   <figure class="pic recpic"><img src="/assets/img/receipts.png" width="1568" height="695" alt="The product's own receipt timeline after one receipt was edited: a red CHAIN BROKEN badge, two receipts marked FAILED and the rest verified." loading="lazy"><figcaption>The same break in the product's own timeline.</figcaption></figure></div>
+ </div>
 </section>
-<section class="band" id="verify">
- <div class="section-head"><div><h2>Change one receipt. Watch it fail.</h2></div><p>A dependency-free script, Python 3.9 or later. <a class="text-link" href="/verify">Download the kit</a></p></div>
- <figure class="pic"><img src="/assets/img/receipts.png" width="1568" height="695" alt="The receipt timeline after one receipt was altered: a red badge reads Chain broken at receipt 6, two receipts show FAILED and the rest verified." loading="lazy"><figcaption>The receipt timeline after one stored receipt was edited. Verification is recomputed from the signed bytes.</figcaption></figure>
-</section>
-<section class="band" id="recover">
- <div class="section-head"><div><h2>Recovery is a plan you can read.</h2></div><p>Refunds can be compensated. Sent emails cannot be unsent, and Panel lists them as manual remediation instead of pretending.</p></div>
- <figure class="pic"><img src="/assets/img/rollback.png" width="1568" height="670" alt="A rollback plan preview: three payments.refund steps marked compensatable with their reverse_refund actions, and three email.send_receipt steps marked irreversible, manual remediation required." loading="lazy"><figcaption>A rollback plan preview. Nothing runs from this page; it is run with a confirmed command.</figcaption></figure>
-</section>
-<section class="band" id="assurance">
- <div class="section-head"><div><h2>From permission to proof.</h2></div><p>One policy boundary. Four layers of assurance.<br>Inspect the mechanics behind every action.</p></div>
- <div class="inspector"><div class="inspector-tabs" role="tablist" aria-label="Assurance layers" aria-orientation="vertical">
-  <button id="layer-0" role="tab" aria-selected="true" aria-controls="inspector-panel" tabindex="0" data-layer="0"><span>Counterfactual state diffs<small>& Ed25519 receipts</small></span></button>
-  <button id="layer-1" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="1"><span>Multi-step transaction<small>assurance</small></span></button>
-  <button id="layer-2" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="2"><span>Compensating rollback<small>in one command</small></span></button>
-  <button id="layer-3" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="3"><span>Policy discovery<small>& pre-prod simulation</small></span></button>
- </div><div id="inspector-panel" role="tabpanel" aria-labelledby="layer-0" tabindex="0"></div></div>
+<section class="white-band" id="recover">
+ <h2>Recovery is a plan you can read.</h2>
+ <p class="lead">Panel plans the undo before anything runs, and lists what it cannot do instead of pretending.</p>
+ <div class="plan">
+  <div><h3>Can be undone</h3><p><strong>3 × payments.refund.</strong> Each has a reverse step, payments.reverse_refund, written into the plan.</p></div>
+  <div><h3>Cannot be undone</h3><p><strong>3 × email.send_receipt.</strong> A sent email cannot be unsent. The plan marks these irreversible: no inverse exists.</p></div>
+  <div><h3>Needs a person</h3><p><strong>The irreversible steps, and the run itself.</strong> Manual remediation is listed for a human. Nothing runs from the page; a plan runs only from a confirmed command.</p></div>
+ </div>
+ <div class="plan-pics">
+  <figure class="pic"><img src="/assets/img/rollback.png" width="1568" height="670" alt="A rollback plan preview: three payments.refund steps marked compensatable with their reverse_refund actions, and three email.send_receipt steps marked irreversible, manual remediation required." loading="lazy"><figcaption>The plan as the product prints it. Nothing runs from here.</figcaption></figure>
+  <figure class="pic"><img src="/assets/img/inbox.png" width="1512" height="804" alt="The Panel approval inbox showing a held payments.refund of 60 with its exact arguments, the running total against the limit, and whether it can be undone." loading="lazy"><figcaption>Where a person decides: the held refund, its arguments and the running total.</figcaption></figure>
+ </div>
 </section>
 <section class="engineering-band" aria-label="Performance and receipt integrity">
  <div class="engineering-panel" id="latency"><div class="between"><h2>The cost of certainty.</h2><b class="mono latency-number">1.15 ms p50<small>3.1 ms p95</small></b></div><p class="small">Engine overhead per decision. No model in the decision path.</p>
@@ -79,10 +91,6 @@ unlisted_tools: block</pre>
  <div class="engineering-panel" id="chain"><h2>A history you can’t quietly rewrite.</h2><p class="small">Each receipt commits to the one before it. Change a value and verify the chain again.</p>
  <div class="chain" id="chain-blocks" aria-live="polite"></div><button type="button" class="btn ghost" id="tamper" disabled>Edit $500 → $50 in #1042</button><p class="meta" id="chain-feedback" role="status">Computing SHA-256 receipt chain…</p>
  </div>
-</section>
-<section class="band" id="install"><div class="section-head"><div><h2>At the boundary. Out of the way.</h2></div><p>Keep your agent and your tools.<br>Put Panel between them.</p></div>
- <div class="setup-card"><div class="setup-tabs" role="tablist" aria-label="Integration setup">
- <button id="setup-0" role="tab" aria-selected="true" aria-controls="setup-panel" data-setup="0">Claude Desktop / Cursor</button><button id="setup-1" role="tab" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-setup="1">Stripe & Postgres</button><button id="setup-2" role="tab" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-setup="2">n8n / Make / GoHighLevel</button></div><div id="setup-panel" role="tabpanel" aria-labelledby="setup-0" tabindex="0"></div></div>
 </section>
 <section class="audit-band" id="evals"><div class="audit-copy"><h2>Read the results.<br>Especially the limits.</h2><p>Approval-required actions that ran with no human fell from 39 to 0 in 45 gpt-4.1 sandbox runs. On AgentDojo banking the policy stops every injection that pays an unknown payee, and still lets 14 of 64 known-payee injections through; benign tasks completed fell from 10 and 9 to 7 and 6. <a href="/benchmark">The full table, with the cost side</a>.</p><p class="small">Sandbox backends. One author. Small samples. AgentDojo banking is evaluated separately: results depend on the policy, attack class, and the cost of holding legitimate actions.</p><a class="text-link" href="/evals">Open the benchmark report →</a><p class="small personal-note">Operating autonomous workflows? Email <a href="mailto:narensara@usepanel.dev">narensara@usepanel.dev</a> — I’ll write your policy file and set up Shadow Mode with you in 5 minutes.</p></div>
  <form id="audit-form" class="audit-card"><span class="badge ask">Shadow mode</span><h3>Run a Free 48-Hour Shadow Audit</h3><p class="small">See what Panel would hold or block before you enforce a policy. Your workflow keeps running.</p><label for="audit-email">Work email</label><input id="audit-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" required><label for="audit-stack">Your stack</label><select id="audit-stack" name="stack"><option>MCP / Python</option><option>Stripe / Shopify</option><option>Postgres / SQL</option><option>n8n / GoHighLevel Agency</option></select><button class="btn" type="submit">Start Audit →</button><p class="meta" id="audit-feedback" role="status">Opens an email request. No credentials needed.</p></form>

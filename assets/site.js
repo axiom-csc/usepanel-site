@@ -259,14 +259,15 @@ $('#audit-form')?.addEventListener('submit',e=> {
 viewMode.subscribe(()=>{renderInspector();renderSetup();});
 viewMode.set(mode);renderDecision();initializeChain();
 
-/* Motion layer: reveal each section's parts in turn as they enter (transform and opacity only; content stays visible if this never runs). */
+/* Motion layer: inside each section the parts arrive in order (heading, text, picture), 75 ms apart, rising 24px. Visible without script. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const targets = $$('main h2, main section figure, main .proof-strip > div, .section-head p, .engineering-panel, .audit-card, .hero-product, .hero-copy .lede');
   if (reduce || !('IntersectionObserver' in window)) return;
+  const secs = $$('main > section, main .hero-band');
+  const parts = s => [...s.querySelectorAll(':scope > *, :scope > * > *')].filter(e => !e.matches('script,style') && e.textContent.trim()).slice(0, 8);
+  secs.forEach(s => parts(s).forEach((e, i) => { e.classList.add('rv'); e.style.setProperty('--i', i); }));
   document.documentElement.classList.add('js');
-  targets.forEach((e, i) => { e.classList.add('rv'); e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
-  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.12 });
-  targets.forEach(e => io.observe(e));
-  setTimeout(() => targets.forEach(e => e.classList.add('in')), 4000);
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.05 });
+  secs.forEach(s => io.observe(s));
+  setTimeout(() => secs.forEach(s => s.classList.add('in')), 3000);
 })();

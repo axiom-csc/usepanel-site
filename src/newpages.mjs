@@ -52,7 +52,24 @@ ${tbl(['Action class', 'If Panel itself cannot decide', 'Evidence'], [
 <h2 id="latency">Latency, hardware and method</h2>
 <p>1.15 ms median, 3.1 ms p95, 6.7 ms p99 for one allowed call through <code>Firewall.handle</code>: policy check, reservation, file-backed SQLite ledger writes, transaction record, state capture and Ed25519 signature. Method: 1,000 distinct calls to a fake connector, <code>perf_counter_ns</code> around each, 50 warm-up calls discarded. Hardware: Apple M4, 10 cores, 16 GB, macOS 26.4, Python 3.11, on AC power. It excludes the network, the model and the tool's own time, which dominate any real call. Script and raw numbers: <a href="${R}/blob/main/eval/latency.py">eval/latency.py</a>, <a href="${R}/blob/main/results/eval/latency_stage1.json">results/eval/latency_stage1.json</a>.</p>
 <p>Earlier versions of this site quoted 0.36 ms for a previous release. Re-measuring found a defect in the current development version (transaction grouping re-read a conversation's whole history on every call, 17 ms median after 1,000 calls); it is fixed, with a regression test, and the figure above is the corrected one. The old figure described an older, smaller code path.</p>
-</div></section>`,
+</div></section>
+<section class="band" id="inbox"><h2>The approval inbox</h2><p>Exact arguments, the running total against the limit, who is asking and for whom, whether it can be undone, and when it expires. Approve and Deny cost the same.</p><figure class="pic"><img src="/assets/img/inbox.png" width="1512" height="804" alt="The Panel approval inbox showing a held payments.refund of 60: the rule that fired, the agent and delegating human, the exact arguments, a bar showing 120 already used plus this 60 of a 200 limit, and a Can be compensated badge with the compensating action." loading="lazy"><figcaption>The local approval inbox, as it is. Screenshot of a held $60 refund.</figcaption></figure>
+</section>
+<section class="band" id="assurance">
+ <div class="section-head"><div><h2>From permission to proof</h2></div><p>One policy boundary. Four layers of assurance.<br>Inspect the mechanics behind every action.</p></div>
+ <div class="inspector"><div class="inspector-tabs" role="tablist" aria-label="Assurance layers" aria-orientation="vertical">
+  <button id="layer-0" role="tab" aria-selected="true" aria-controls="inspector-panel" tabindex="0" data-layer="0"><span>Counterfactual state diffs<small>& Ed25519 receipts</small></span></button>
+  <button id="layer-1" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="1"><span>Multi-step transaction<small>assurance</small></span></button>
+  <button id="layer-2" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="2"><span>Compensating rollback<small>in one command</small></span></button>
+  <button id="layer-3" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="3"><span>Policy discovery<small>& pre-prod simulation</small></span></button>
+ </div><div id="inspector-panel" role="tabpanel" aria-labelledby="layer-0" tabindex="0"></div></div>
+</section>
+
+<section class="band" id="install"><div class="section-head"><div><h2>Setup for MCP, Stripe, Postgres and automation tools</h2></div><p>Keep your agent and your tools.<br>Put Panel between them.</p></div>
+ <div class="setup-card"><div class="setup-tabs" role="tablist" aria-label="Integration setup">
+ <button id="setup-0" role="tab" aria-selected="true" aria-controls="setup-panel" data-setup="0">Claude Desktop / Cursor</button><button id="setup-1" role="tab" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-setup="1">Stripe & Postgres</button><button id="setup-2" role="tab" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-setup="2">n8n / Make / GoHighLevel</button></div><div id="setup-panel" role="tabpanel" aria-labelledby="setup-0" tabindex="0"></div></div>
+</section>
+`,
   },
 
   {
