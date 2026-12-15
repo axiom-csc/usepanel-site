@@ -271,3 +271,23 @@ viewMode.set(mode);renderDecision();initializeChain();
   secs.forEach(s => io.observe(s));
   setTimeout(() => secs.forEach(s => s.classList.add('in')), 3000);
 })();
+
+/* Dashboard film: the text on either side follows the video; the step buttons jump to a part. Without script the first step's text and the poster show. */
+(() => {
+  const v = $('#film-video'); if (!v) return;
+  const steps = $$('.film-steps button'), left = $('#film-left'), right = $('#film-right');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0;
+  const show = (i) => {
+    if (i === cur) return; cur = i;
+    steps.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    [left, right].forEach(el => el.classList.add('swap'));
+    setTimeout(() => { left.textContent = steps[i].dataset.left; right.textContent = steps[i].dataset.right; [left, right].forEach(el => el.classList.remove('swap')); }, reduce ? 0 : 180);
+  };
+  const at = () => { let i = 0; steps.forEach((b, j) => { if (v.currentTime >= +b.dataset.at) i = j; }); return i; };
+  v.addEventListener('timeupdate', () => show(at()));
+  steps.forEach((b, i) => b.addEventListener('click', () => { v.currentTime = +b.dataset.at + 0.05; show(i); if (v.paused) v.play().catch(() => {}); }));
+  if (reduce) { v.controls = true; return; }
+  // play only while on screen
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? v.play().catch(() => { v.controls = true; }) : v.pause()), { threshold: 0.35 }).observe(v);
+})();

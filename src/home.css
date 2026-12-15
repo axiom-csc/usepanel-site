@@ -231,3 +231,64 @@
 .home .split-side pre{max-width:100%}
 @media(max-width:900px){.home .split-chart .bars{height:300px!important;min-height:0}}
 @media(max-width:900px){.home .verify-grid{align-items:stretch!important}}
+
+/* ===== dashboard film: text left, video centre, text right; text follows the video ===== */
+.home .film-band{padding-block:clamp(72px,9vw,128px)!important;text-align:center}
+.home .film-band h2{font-size:var(--t-head)!important;line-height:1.08!important;margin:0 auto clamp(32px,4vw,56px)!important;max-width:none}
+.home .film{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.9fr) minmax(0,1fr);gap:clamp(20px,2.6vw,40px);align-items:center;margin-inline:calc(-1*clamp(0px,calc(var(--pad) - 40px),56px));text-align:left}
+.home .film-side{min-height:9em;display:flex;align-items:center}
+.home .film-say{font-size:clamp(20px,1.7vw,26px)!important;line-height:1.25!important;letter-spacing:-.02em;font-weight:600;color:var(--ink)!important;margin:0!important;text-wrap:balance}
+.home .film-why{font-size:16px!important;line-height:1.55!important;color:var(--fg-2)!important;margin:0!important}
+.home .film-say,.home .film-why{transition:opacity .18s ease,transform .18s ease}
+.home .film-say.swap,.home .film-why.swap{opacity:0;transform:translateY(6px)}
+.home .film-frame{margin:0;position:relative}
+.home .film-frame::before{content:"";position:absolute;z-index:-1;inset:8% 6% -4%;background:radial-gradient(ellipse at 50% 50%,rgba(33,64,216,.14),transparent 70%);filter:blur(36px)}
+.home .film-frame video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--radius-win);background:#fafaf9;border:1px solid var(--line-2);box-shadow:var(--shadow-win)}
+.home .film-steps{display:flex;justify-content:center;gap:8px;margin:clamp(24px,3vw,36px) 0 0}
+.home .film-steps button{font-family:var(--sans);font-size:14px!important;font-weight:500;padding:7px 16px;border-radius:999px;background:#fff;color:var(--fg-2);border:1px solid var(--line-2)!important;transition:color .15s,background-color .15s,border-color .15s}
+.home .film-steps button:hover{color:var(--ink);background:#f1f1ef}
+.home .film-steps button[aria-pressed=true]{color:#fff;background:var(--ink);border-color:var(--ink)!important}
+.home .film-note{margin:16px auto 0!important;font-size:13px!important;max-width:none}
+@media(max-width:1000px){
+  .home .film{grid-template-columns:1fr 1fr;margin-inline:0}
+  .home .film-frame{grid-column:1/-1;grid-row:1}
+  .home .film-side{min-height:0;align-items:flex-start}
+}
+@media(max-width:600px){
+  .home .film{grid-template-columns:1fr}
+  .home .film-band{text-align:left}
+  .home .film-steps{justify-content:flex-start;flex-wrap:wrap}
+}
+
+/* ===== recovery, tidied: heading and lead share one row; three badged items; no rules ===== */
+.home .rec-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.home .rec-head h2{margin:0!important}
+.home .rec-head .lead{margin:0!important;max-width:44ch}
+.home .white-band .plan{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;margin-top:clamp(36px,4.5vw,56px)!important}
+.home .white-band .plan>div,.home .white-band .plan>div:first-child{border:1px solid var(--line)!important;border-radius:12px;background:#fafaf9;padding:22px 24px!important}
+.home .white-band .plan .pill{display:inline-block;font-size:13px;font-weight:550;border-radius:999px;padding:2px 10px;border:1px solid;margin-bottom:14px}
+.home .white-band .plan .ok .pill{color:#166534;border-color:#86c79e;background:#f0faf3}
+.home .white-band .plan .no .pill{color:#b42318;border-color:#f0a8a1;background:#fef3f2}
+.home .white-band .plan .hand .pill{color:#52525b;border-color:#d4d4d8;background:#fff}
+.home .white-band .plan h3{font-size:20px!important;margin:0 0 8px!important;color:var(--ink)!important}
+.home .white-band .plan div:nth-child(2) h3{color:var(--ink)!important}
+.home .white-band .plan p{font-size:16px!important;line-height:1.55;color:var(--fg-2)!important}
+.home .white-band .plan p strong{font-weight:600;color:var(--ink)!important}
+.home .white-band .plan code{font-size:.92em!important;font-weight:500}
+@media(max-width:900px){
+  .home .rec-head{grid-template-columns:1fr;gap:12px}
+  .home .white-band .plan{grid-template-columns:1fr!important}
+  .home .white-band .plan>div:nth-child(n){padding:20px!important;border:1px solid var(--line)!important}
+}
+/* every screenshot: the stills' own ratio, never a side crop */
+.home .recpic img,.home .plan-pics .pic img{aspect-ratio:1568/695!important;-webkit-mask-image:none!important;mask-image:none!important}
+
+/* film sits on a surface: one white panel holds the side text and the video */
+.home .film{grid-template-columns:minmax(0,.9fr) minmax(0,3.4fr) minmax(0,.9fr)!important;background:#fff;border:1px solid var(--line-2);border-radius:20px;padding:clamp(20px,2.4vw,32px);box-shadow:0 1px 2px rgba(16,24,40,.05),0 24px 60px -28px rgba(16,24,40,.2)}
+.home .film-frame video{box-shadow:0 1px 2px rgba(16,24,40,.06),0 10px 30px -14px rgba(16,24,40,.22)}
+.home .film-frame::before{content:none}
+.home .film-side{padding:4px 4px}
+@media(max-width:1000px){.home .film{grid-template-columns:1fr 1fr!important}}
+@media(max-width:600px){.home .film{grid-template-columns:1fr!important;padding:16px}}
+.home .film-frame,.home .film-side{min-width:0}
+.home .film-frame video{max-width:100%}

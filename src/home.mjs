@@ -37,6 +37,25 @@ unlisted_tools: block</pre>
   </div>
   <div class="hero-stats"><div><span class="fig">1.15 ms</span><span>p50 per decision, 3.1 ms p95. <a href="/how-it-works#latency">Method</a></span></div><div><span class="fig">1,099</span><span>tests passing, 7 skipped</span></div><div><span class="fig">3 of 3</span><span>sample logs judged correctly</span></div></div>
 </section>
+<section class="film-band" id="dashboard" aria-labelledby="film-h">
+ <h2 id="film-h">One held refund, start to finish.</h2>
+ <div class="film">
+  <div class="film-side film-left"><p class="film-say" id="film-left" aria-live="polite">An agent asks to refund $60.</p></div>
+  <figure class="film-frame">
+   <video id="film-video" muted playsinline loop preload="metadata" poster="/assets/video/dashboard-poster.jpg" width="1600" height="900" aria-describedby="film-note">
+    <source src="/assets/video/dashboard.webm" type="video/webm"><source src="/assets/video/dashboard.mp4" type="video/mp4">
+   </video>
+  </figure>
+  <div class="film-side film-right"><p class="film-why" id="film-right">Panel holds it: 60 is over the $50 limit. The reviewer sees the rule that fired, the agent, the exact arguments, and the running total: 120 + 60 = 180 of 200.</p></div>
+ </div>
+ <div class="film-steps" role="group" aria-label="Jump to a step">
+  <button type="button" data-at="0" aria-pressed="true" data-left="An agent asks to refund $60." data-right="Panel holds it: 60 is over the $50 limit. The reviewer sees the rule that fired, the agent, the exact arguments, and the running total: 120 + 60 = 180 of 200.">Held</button>
+  <button type="button" data-at="10.93" aria-pressed="false" data-left="A person decides." data-right="Unlock once with the approval PIN, then Approve or Deny. Nothing is pre-selected, and both choices take the same steps.">Decided</button>
+  <button type="button" data-at="20.36" aria-pressed="false" data-left="Every decision is a signed receipt." data-right="Each receipt is signed and linked to the one before it. The chain is verified from the signed bytes, not from Panel&rsquo;s word.">Signed</button>
+  <button type="button" data-at="24.96" aria-pressed="false" data-left="The undo is planned before you need it." data-right="Three refunds can be reversed. Three emails cannot, and the plan says so instead of pretending.">Undo</button>
+ </div>
+ <p class="meta film-note" id="film-note">Recorded from the local dashboard, <code>usepanel ui</code>: the real engine, ledger, signer and interface. Only the payments backend is pretend.</p>
+</section>
 <section class="dark-band" id="split">
  <div class="split-grid">
   <div class="split-chart"><h2>Each refund legal. Together, a breach.</h2>
@@ -76,12 +95,12 @@ no inverse
  <figure class="pic recpic"><img src="/assets/img/receipts.png" width="1568" height="695" alt="The product's own receipt timeline after one receipt was edited: a red CHAIN BROKEN badge, two receipts marked FAILED and the rest verified." loading="lazy"><figcaption>The same break in the product's own timeline.</figcaption></figure>
 </section>
 <section class="white-band" id="recover">
- <h2>Recovery is a plan you can read.</h2>
- <p class="lead">Panel plans the undo before anything runs, and lists what it cannot do instead of pretending.</p>
+ <div class="rec-head"><h2>Recovery is a plan you can read.</h2>
+ <p class="lead">Panel plans the undo before anything runs, and lists what it cannot do instead of pretending.</p></div>
  <div class="plan">
-  <div><h3>Can be undone</h3><p><strong>3 × <code>payments.refund</code>.</strong> Each has a reverse step, <code>payments.reverse_refund</code>, written into the plan.</p></div>
-  <div><h3>Cannot be undone</h3><p><strong>3 × <code>email.send_receipt</code>.</strong> A sent email cannot be unsent. The plan marks these irreversible: no inverse exists.</p></div>
-  <div><h3>Needs a person</h3><p><strong>The irreversible steps, and the run itself.</strong> Manual remediation is listed for a human. Nothing runs from the page; a plan runs only from a confirmed command.</p></div>
+  <div class="ok"><span class="pill">compensatable</span><h3>Can be undone</h3><p><strong>3 × <code>payments.refund</code>.</strong> Each has a reverse step, <code>payments.reverse_refund</code>, written into the plan.</p></div>
+  <div class="no"><span class="pill">irreversible</span><h3>Cannot be undone</h3><p><strong>3 × <code>email.send_receipt</code>.</strong> A sent email cannot be unsent. The plan marks these irreversible: no inverse exists.</p></div>
+  <div class="hand"><span class="pill">manual</span><h3>Needs a person</h3><p><strong>The irreversible steps, and the run itself.</strong> Manual remediation is listed for a human. Nothing runs from the page; a plan runs only from a confirmed command.</p></div>
  </div>
  <div class="plan-pics">
   <figure class="pic"><img src="/assets/img/rollback.png" width="1568" height="670" alt="A rollback plan preview: three payments.refund steps marked compensatable with their reverse_refund actions, and three email.send_receipt steps marked irreversible, manual remediation required." loading="lazy"><figcaption>The plan as the product prints it. Nothing runs from here.</figcaption></figure>
