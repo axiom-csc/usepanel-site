@@ -139,3 +139,29 @@
 .docs .card.plan h2{font-size:22px!important;color:var(--ink)!important;letter-spacing:-.02em;font-weight:600;margin:0 0 6px!important}
 .docs main .sheet p{max-width:68ch}
 @media(max-width:600px){.docs .page-h1{font-size:28px!important;line-height:1.1!important}}
+
+/* ===== page header, take 2: one continuous ground with the nav, no band, no blur;
+   title and lede on the left, the page's sections listed on the right ===== */
+.docs .page-head{background:transparent!important;border-bottom:0!important;margin:0 auto clamp(24px,3vw,40px)!important;padding:clamp(36px,4.5vw,64px) 0 0!important;max-width:var(--col)!important;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:clamp(24px,4vw,56px);align-items:start}
+.docs .page-head.narrow{padding-inline:0!important}
+.docs .page-head::before{content:none!important}
+.docs .page-head>*{max-width:none!important;margin:0!important}
+.docs .page-head:not(:has(.toc)){grid-template-columns:minmax(0,1fr)}
+.docs .ph-text{min-width:0}
+.docs .page-h1{font-size:clamp(30px,3.3vw,44px)!important;line-height:1.08!important;letter-spacing:-.035em!important;margin:0 0 14px!important;max-width:22ch}
+.docs .page-head .lede,.docs .ph-text .lede{font-size:17px!important;line-height:1.6!important;color:var(--fg-2)!important;max-width:60ch!important;margin:0!important}
+.docs .ph-text>*+*{margin-top:12px}
+.docs .toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow-sheet);margin-top:6px!important}
+.docs .toc-h{font-size:13px!important;font-weight:600;color:var(--ink)!important;margin:0 0 10px!important}
+.docs .toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.docs .toc li{counter-increment:t;margin:0}
+.docs .toc a{display:flex;gap:10px;padding:6px 0;font-size:14px;line-height:1.35;color:var(--fg-2)!important;text-decoration:none!important;border-top:1px solid var(--line)}
+.docs .toc li:first-child a{border-top:0}
+.docs .toc a::before{content:counter(t);flex:none;width:18px;color:var(--fg-3);font:500 12px/1.6 var(--mono)}
+.docs .toc a:hover{color:var(--accent)!important}
+.docs .sheet h2{scroll-margin-top:24px}
+@media(max-width:900px){
+  .docs .page-head{grid-template-columns:1fr;padding-inline:var(--pad)!important}
+  .docs .toc{display:none}
+}
+.docs .page-head{row-gap:14px!important}

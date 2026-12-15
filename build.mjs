@@ -26,6 +26,21 @@ const sheetify = (html) => {
   return out;
 };
 
+// Subpage header: title and lede on the left, an "On this page" list of the page's sections on the right.
+const slug = (t) => t.replace(/<[^>]+>/g, '').toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const withToc = (html) => {
+  const items = [];
+  html = html.replace(/<div class="sheet"><h2([^>]*)>([\s\S]*?)<\/h2>/g, (m, attrs, text) => {
+    let id = (attrs.match(/id="([^"]+)"/) || [])[1];
+    if (!id) { id = slug(text); attrs += ` id="${id}"`; }
+    items.push([id, text.replace(/<[^>]+>/g, '')]);
+    return `<div class="sheet"><h2${attrs}>${text}</h2>`;
+  });
+  if (items.length < 3) return html;
+  const toc = `<nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol>${items.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>`;
+  return html.replace(/(<div class="narrow page-head">)([\s\S]*?)(<\/div>)/, (m, a, inner, c) => `${a}<div class="ph-text">${inner}</div>${toc}${c}`);
+};
+
 const layout = (p) => {
   const home = p.path === '/';
   const mark = `<img src="${markSrc(home)}" alt="" width="28" height="28">`;
@@ -49,7 +64,7 @@ const layout = (p) => {
 <a class="skip" href="#main">Skip to content</a>
 <header class="hdr"><a class="brand" href="/" aria-label="Panel home">${mark}<span>panel</span></a><nav class="nav" aria-label="Main">${links}</nav><div class="header-controls"><a class="btn" href="https://app.usepanel.dev">Open Dashboard →</a></div></header>
 <dialog id="quick-jump" aria-labelledby="search-title"><button type="button" class="close" id="close-search">Esc / Close</button><h2 id="search-title">Jump to Panel</h2><label for="search-input">Find a page or console</label><input id="search-input" type="search" placeholder="Search pages…"><nav aria-label="Quick jump results"><a href="/#demo">Live policy demo</a><a href="/how-it-works#assurance">Assurance stack</a><a href="/#chain">Receipt chain</a><a href="/#verify">Verify it yourself</a><a href="/how-it-works">Architecture and data flow</a><a href="/benchmark">Benchmark</a><a href="/limits">What Panel does not do</a><a href="/pricing">Pricing</a><a href="/design-partners">Design partners</a><a href="/security">Security</a><a href="https://app.usepanel.dev">Dashboard</a></nav></dialog>
-<main id="main">${home ? p.body : sheetify(p.body)}</main>
+<main id="main">${home ? p.body : withToc(sheetify(p.body))}</main>
 <footer class="ftr"><div class="in">
 <div style="max-width:38ch"><p class="mark"><img src="${markSrc(home)}" alt="" width="30" height="30">panel</p><p style="margin:12px 0 0"><a class="tl" href="https://tenthlook.com" aria-label="A Tenthlook product: tenthlook.com">A product of <img src="/brand/tenthlook-dark.svg" alt="tenthlook." width="93" height="16"></a></p><p style="margin:20px 0 0;color:var(--muted)">&copy; 2026 Panel &middot; Tenthlook</p><p>Questions? <a href="mailto:narensara@usepanel.dev">narensara@usepanel.dev</a></p></div>
 <div class="cols"><div><h2>Panel</h2><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/verify">Verify</a></li><li><a href="/benchmark">Benchmark</a></li><li><a href="/evals">Evals</a></li><li><a href="/design-partners">Design partners</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/how-it-works#docs">Docs</a></li><li><a href="https://github.com/tenthlook/panel-firewall">GitHub</a></li></ul></div>
