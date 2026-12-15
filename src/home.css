@@ -296,3 +296,13 @@
 /* the film: no step buttons; tighter gap after the hero figures */
 .home .film-band{padding-top:clamp(48px,6vw,88px)!important}
 .home .film-note{margin-top:20px!important}
+
+/* hero product, cleaned: no glow, a tight shadow, figures aligned to the window and clear of it */
+.home .hero-stage::before{content:none!important}
+.home .hero-band .hero-product{box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -20px rgba(16,24,40,.18)!important}
+.home .chips button[aria-pressed=true]{background:#fff!important;color:var(--ink)!important;border-color:var(--ink)!important}
+.home .hero-stats{max-width:none!important;margin:clamp(56px,6vw,88px) calc(-1*clamp(0px,calc(var(--pad) - 40px),56px)) 0!important;padding:0 28px!important}
+.home .hero-stats>div{padding:0 0 0 28px!important;border-left:1px solid var(--line-2)}
+.home .hero-stats>div:first-child{padding-left:0!important;border-left:0}
+.home .hero-band .hero-stats .fig{font-size:clamp(28px,2.4vw,34px)!important}
+@media(max-width:700px){.home .hero-stats{margin-inline:0!important;padding:0!important}.home .hero-stats>div,.home .hero-stats>div:first-child{padding:0 0 0 16px!important}}
