@@ -1,14 +1,14 @@
 export const home = `
 <section class="hero-band" id="how-it-works">
-  <h1 class="hero-h1">Your agents can<br>move money.</h1>
   <div class="hero-copy">
+    <h1 class="hero-h1">Your agents can<br>move money.</h1>
     <p class="lede">Panel decides before they act, proves every decision, and undoes what gets through.</p>
     <div class="hero-bottom"><div class="install-command" data-developer><code>$ pipx install panel-firewall</code><button type="button" data-copy="pipx install panel-firewall">Copy</button></div>
     <div class="hero-actions"><a class="btn" href="#split">See the attack it stops ↓</a><a class="text-link" href="/how-it-works">Read the architecture</a></div>
-    <p class="telemetry"><span class="status-dot"></span> 1,099 tests passing, 7 skipped <span>·</span> <span class="mono">1.15 ms p50, 3.1 ms p95</span> <span>·</span> <a href="/how-it-works#latency">method</a></p></div>
+    <div class="hero-stats"><div><span class="fig">1.15 ms</span><span>p50 per decision, 3.1 ms p95. <a href="/how-it-works#latency">Method</a></span></div><div><span class="fig">1,099</span><span>tests passing, 7 skipped</span></div><div><span class="fig">3 of 3</span><span>sample logs judged correctly</span></div></div></div>
   </div>
   <div class="hero-product" id="demo" data-ui>
-    <div class="console-top"><span>POLICY WORKSPACE</span><span class="mono">sandbox / local</span></div>
+    <div class="console-top"><span>Policy workspace</span><span class="mono">sandbox / local</span></div>
     <div class="rule-builder">
       <label for="rule-input">Tell Panel a rule in plain English</label>
       <form id="rule-form" class="input-row"><input id="rule-input" value="Hold any refund over $50" required maxlength="180"><button class="btn" type="submit">Apply rule</button></form>
@@ -36,8 +36,6 @@ unlisted_tools: block</pre>
 <h2 class="strip-h">Figures you can reproduce from the public repository</h2>
 <div class="proof-strip" aria-label="Figures you can reproduce from the public repository">
  <div><b>5 of 8</b><span>Run <code>usepanel demo --split</code>: five of eight parallel $40 refunds are admitted by a $200 hourly cap.</span></div>
- <div><b>1.15 ms</b><span><a href="/how-it-works#latency">Measured</a> as the p50 of each decision (3.1 ms p95): check, ledger write, signed receipt.</span></div>
- <div><b>1,099</b><span>tests passing and 7 skipped, including the 24-thread and 6-process race tests.</span></div>
  <div><b>3 of 3</b><span><a href="/verify">Run it:</a> the good sample log passes, and the tampered and truncated copies fail.</span></div>
 </div>
 <section class="band split-band" id="split">

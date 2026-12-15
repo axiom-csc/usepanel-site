@@ -383,7 +383,5 @@ export const nav = [
   ['/#split', 'The attack'],
   ['/verify', 'Verify'],
   ['/how-it-works', 'Architecture'],
-  ['/benchmark', 'Benchmark'],
-  ['/security', 'Security'],
   ['/pricing', 'Pricing'],
 ];
