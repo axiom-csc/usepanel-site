@@ -274,3 +274,17 @@ button,.chips button,.install-command button{font-size:var(--t-small)!important}
 .plan-pics .pic{display:grid}.plan-pics .pic img{height:clamp(260px,26vw,380px)!important;object-fit:cover;object-position:top left}
 .plan-pics figcaption{margin-top:8px}
 @media(max-width:700px){.recpic img,.plan-pics img{width:190%!important}.recpic{height:200px}}
+
+/* ===== frame: wider pages (content runs to ~60px from the edges at 1440), thin one-row footer ===== */
+:root{--pad:max(24px,calc((100vw - 1320px)/2))}
+.hdr{max-width:none!important;margin:0!important;padding-inline:var(--pad)!important}
+.ftr{max-width:none!important;margin:0!important;padding:20px var(--pad)!important;border-top:1px solid rgba(17,17,19,.09)!important;font-size:13.5px}
+.ftr .in{display:flex!important;align-items:center;gap:12px 28px;flex-wrap:wrap;padding:0!important;max-width:none!important}
+.ftr-brand{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.ftr .tl{display:inline-flex;align-items:center;gap:6px;color:#63636b;text-decoration:none}
+.ftr .tl img{filter:brightness(0);max-height:13px}
+.ftr-links{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+.ftr-links a{color:#52525b;text-decoration:none}
+.ftr-links a:hover{color:var(--ink);text-decoration:underline}
+.ftr-c{color:#5c5c66}
+@media(max-width:700px){.ftr-links{margin-left:0;width:100%;gap:14px 20px}}

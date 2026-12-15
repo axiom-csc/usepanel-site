@@ -292,3 +292,7 @@
 @media(max-width:600px){.home .film{grid-template-columns:1fr!important;padding:16px}}
 .home .film-frame,.home .film-side{min-width:0}
 .home .film-frame video{max-width:100%}
+
+/* the film: no step buttons; tighter gap after the hero figures */
+.home .film-band{padding-top:clamp(48px,6vw,88px)!important}
+.home .film-note{margin-top:20px!important}

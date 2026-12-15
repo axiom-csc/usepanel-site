@@ -275,7 +275,7 @@ viewMode.set(mode);renderDecision();initializeChain();
 /* Dashboard film: the text on either side follows the video; the step buttons jump to a part. Without script the first step's text and the poster show. */
 (() => {
   const v = $('#film-video'); if (!v) return;
-  const steps = $$('.film-steps button'), left = $('#film-left'), right = $('#film-right');
+  const steps = $$('.film-steps [data-at]'), left = $('#film-left'), right = $('#film-right');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0;
   const show = (i) => {

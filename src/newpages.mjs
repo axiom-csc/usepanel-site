@@ -68,6 +68,36 @@ ${tbl(['Action class', 'If Panel itself cannot decide', 'Evidence'], [
 <p>1.15 ms median, 3.1 ms p95, 6.7 ms p99 for one allowed call through <code>Firewall.handle</code>: policy check, reservation, file-backed SQLite ledger writes, transaction record, state capture and Ed25519 signature. Method: 1,000 distinct calls to a fake connector, <code>perf_counter_ns</code> around each, 50 warm-up calls discarded. Hardware: Apple M4, 10 cores, 16 GB, macOS 26.4, Python 3.11, on AC power. It excludes the network, the model and the tool's own time, which dominate any real call. Script and raw numbers: <a href="${R}/blob/main/eval/latency.py">eval/latency.py</a>, <a href="${R}/blob/main/results/eval/latency_stage1.json">results/eval/latency_stage1.json</a>.</p>
 <p>Earlier versions of this site quoted 0.36 ms for a previous release. Re-measuring found a defect in the current development version (transaction grouping re-read a conversation's whole history on every call, 17 ms median after 1,000 calls); it is fixed, with a regression test, and the figure above is the corrected one. The old figure described an older, smaller code path.</p>
 </div></section>
+<section><div class="narrow prose">
+<h2 id="split">Each refund legal. Together, a breach.</h2>
+<p class="bigfig"><span class="fig">5 of 8</span>parallel $40 refunds are admitted by a $200 hourly cap. Per-call authorization cannot see the sum; a cumulative invariant, reserved in the same write as the check, can.</p>
+<figure class="chart"><div class="bars" role="img" aria-label="Eight $40 refunds against a $200 hourly cap: the first five, up to $200 cumulative, are admitted; the sixth to eighth would breach it and are refused."><div class="capline"><span>$200 hourly cap</span></div><div class="bar ok" style="height:11%"><span>$40</span></div><div class="bar ok" style="height:22%"><span>$80</span></div><div class="bar ok" style="height:33%"><span>$120</span></div><div class="bar ok" style="height:44%"><span>$160</span></div><div class="bar ok" style="height:55%"><span>$200</span></div><div class="bar no" style="height:66%"><span>$240</span></div><div class="bar no" style="height:77%"><span>$280</span></div><div class="bar no" style="height:88%"><span>$320</span></div></div>
+   <div class="bar-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><p class="legend">Solid: admitted, refunds 1 to 5. Striped: refused at the moment of the check, refunds 6 to 8. Bars show the running total.</p></figure>
+<pre tabindex="0">$ pipx run panel-firewall demo --split
+per-call checks only
+  8 executed, 0 refused
+  money out $320 (cap $200)
+cumulative invariant
+  5 executed, 3 refused
+  money out $200 (cap $200)
+  refused: cumulative 240 in
+  3600s would exceed 200
+undo
+  8 x payments.refund
+  -> payments.reverse_refund
+no inverse
+  8 x email.send_receipt
+  manual remediation required</pre>
+<p class="meta">Output of <code>usepanel demo --split</code>, re-flowed to fit. No account, no network, a temporary key and ledger.</p>
+<h2 id="recover">Recovery is a plan you can read.</h2>
+<p class="lead">Panel plans the undo before anything runs, and lists what it cannot do instead of pretending.</p>
+<div class="plan">
+  <div class="ok"><span class="pill">compensatable</span><h3>Can be undone</h3><p><strong>3 × <code>payments.refund</code>.</strong> Each has a reverse step, <code>payments.reverse_refund</code>, written into the plan.</p></div>
+  <div class="no"><span class="pill">irreversible</span><h3>Cannot be undone</h3><p><strong>3 × <code>email.send_receipt</code>.</strong> A sent email cannot be unsent. The plan marks these irreversible: no inverse exists.</p></div>
+  <div class="hand"><span class="pill">manual</span><h3>Needs a person</h3><p><strong>The irreversible steps, and the run itself.</strong> Manual remediation is listed for a human. Nothing runs from the page; a plan runs only from a confirmed command.</p></div>
+ </div>
+<figure class="pic"><img src="/assets/img/rollback.png" width="1568" height="670" alt="A rollback plan preview: three payments.refund steps marked compensatable with their reverse_refund actions, and three email.send_receipt steps marked irreversible, manual remediation required." loading="lazy"><figcaption>The plan as the product prints it. Nothing runs from here.</figcaption></figure>
+</div></section>
 <section class="band" id="inbox"><h2>The approval inbox</h2><p>Exact arguments, the running total against the limit, who is asking and for whom, whether it can be undone, and when it expires. Approve and Deny cost the same.</p><figure class="pic"><img src="/assets/img/inbox.png" width="1512" height="804" alt="The Panel approval inbox showing a held payments.refund of 60: the rule that fired, the agent and delegating human, the exact arguments, a bar showing 120 already used plus this 60 of a 200 limit, and a Can be compensated badge with the compensating action." loading="lazy"><figcaption>The local approval inbox, as it is. Screenshot of a held $60 refund.</figcaption></figure>
 </section>
 <section class="band" id="assurance">
@@ -106,6 +136,18 @@ ${tbl(['Directory', 'Contents', 'Result'], [['sample', '9 receipts from a refund
 <h2>What a receipt does and does not prove</h2>
 <ul><li>It proves who signed what, and that it was not altered since.</li><li>With a checkpoint kept somewhere the log's host cannot edit, it proves nothing was removed from the end.</li><li>It does <strong>not</strong> prove the action was safe or the policy was good. It does not prove who the agent was: identity fields are recorded as asserted by the caller until something vouches for them.</li><li>The sample signing key is public. Pin a key you obtained out of band for a real log.</li></ul>
 <p>The formats are frozen and versioned: <a href="${R}/blob/main/spec/SPEC.md">receipt log spec</a>, <a href="${R}/blob/main/spec/SCHEMA.md">action-record schema with its compatibility policy</a>. A verifier that meets a record from a newer major version says so and refuses to certify it; it never silently passes.</p>
+</div></section>
+<section><div class="narrow prose">
+<h2 id="tamper-demo">Change one receipt. Watch it fail.</h2>
+<p>The kit is one dependency-free script, Python 3.9 or later. Verification is recomputed from the signed bytes: signature, link to the previous receipt, and detail hash.</p>
+<div class="chainwidget" role="img" aria-label="Receipt chain after one receipt was edited: chain broken at receipt 6, receipts 6 and 7 failed, the other six verified.">
+   <p class="broken">Chain broken<br>at receipt #6</p>
+   <ol class="rcpts"><li class="ok"><b>#8</b><span><code>payments.refund</code> <i>ALLOWED</i></span><em>verified</em></li><li class="bad"><b>#7</b><span><code>panel.transaction</code> <i>ALLOWED</i></span><em>FAILED</em></li><li class="bad"><b>#6</b><span><code>email.send_receipt</code> <i>BLOCKED</i></span><em>FAILED</em></li><li class="ok"><b>#5</b><span><code>payments.refund</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#4</b><span><code>email.send_receipt</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#3</b><span><code>payments.refund</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#2</b><span><code>email.send_receipt</code> <i>ALLOWED</i></span><em>verified</em></li><li class="ok"><b>#1</b><span><code>payments.refund</code> <i>NEEDS_CONSENT</i></span><em>verified</em></li></ol></div>
+<p class="bigfig"><span class="fig">3 of 3</span>sample logs judged correctly: the good one passes, and the tampered and truncated copies fail.</p>
+<figure class="pic recpic"><img src="/assets/img/receipts.png" width="1568" height="695" alt="The product's own receipt timeline after one receipt was edited: a red CHAIN BROKEN badge, two receipts marked FAILED and the rest verified." loading="lazy"><figcaption>The same break in the product's own timeline.</figcaption></figure>
+<h2 id="chain">A history you can’t quietly rewrite.</h2>
+<p class="small">Each receipt commits to the one before it. Change a value and verify the chain again.</p>
+ <div class="chain" id="chain-blocks" aria-live="polite"></div><button type="button" class="btn ghost" id="tamper" disabled>Edit $500 → $50 in #1042</button><p class="meta" id="chain-feedback" role="status">Computing SHA-256 receipt chain…</p>
 </div></section>`,
   },
 
@@ -216,25 +258,17 @@ ${tbl(['Threat', 'What happens', 'Mitigation and its limit'], [
 <div class="plans">
   <div class="card plan"><h2>Free</h2><p class="price"><b>$0</b></p><p class="small">Self-hosted, open source (MIT). Everything one team needs to make one agent safe.</p>
     <ul class="plan-list"><li>Full enforcement, including cumulative invariants</li><li>Holds by CLI, webhook and Slack</li><li>Signed receipts and checkpoints, and the offline verifier</li><li>Bi-temporal policy lookup</li><li>Before/after capture and rollback execution</li><li>Local console with 7 days of receipts</li><li>Unlimited environments and connections, self-hosted</li></ul>
-    <a class="btn ghost" href="/#split">Run the demo</a></div>
+    <a class="btn ghost" href="/how-it-works#split">Run the demo</a></div>
   <div class="card plan"><h2>Team</h2><p class="price"><b>$149</b><span> a month, flat</span></p><p class="small">For a platform team running agents against payments or production data.</p>
     <ul class="plan-list"><li>Everything in Free</li><li>Hosted approval inbox</li><li>Receipt archive, 1-year retention, one-click evidence export</li><li>Policy history and as-of time travel, with diffs and shadow results</li><li>Multi-environment rollout</li><li>Up to 3 environments and 20 protected tool connections</li><li>Unlimited decisions</li></ul>
-    <a class="btn" href="${mail('Panel Team early access')}">Join the early-access list</a><p class="small plan-note">Not generally available yet; see below.</p></div>
+    <a class="btn" href="${mail('Panel Team early access')}">Join the early-access list</a><p class="small plan-note">Not generally available yet.</p></div>
   <div class="card plan"><h2>Scale</h2><p class="price"><b>$499</b><span> a month, flat</span></p><p class="small">More environments and connections, same product.</p>
     <ul class="plan-list"><li>Everything in Team</li><li>Up to 10 environments and 100 protected tool connections</li><li>Unlimited decisions</li></ul>
     <a class="btn" href="${mail('Panel Scale early access')}">Join the early-access list</a><p class="small plan-note">Beyond these caps, write to us.</p></div>
 </div>
-<div class="note founding"><p><strong>What is and is not available today.</strong> The Free column is the open-source release and works now. The hosted inbox, archive and multi-environment rollout in Team and Scale are being built; we are taking an early-access list and have not started charging for them. The prices above are the intended launch prices, published so you can evaluate before you talk to anyone.</p></div>
+
 </div></section>
-<section><div class="narrow prose">
-<h2>Why this shape</h2>
-<ul>
-<li><strong>Nothing a single team needs is behind a sales call.</strong> SSO and RBAC behind an Enterprise plan are what stop bottom-up evaluation. Here there is no gated identity tier for the first plan.</li>
-<li><strong>The metric is environments and protected tool connections</strong>, the things that grow when you protect more. Decisions are unlimited on every plan.</li>
-<li><strong>You are never locked out of your evidence.</strong> Policies, receipts and the verifier are open and local; the paid plans add hosting, retention and convenience.</li>
-</ul>
-<p>Questions: <a href="${mail('Panel pricing question')}">narensara@usepanel.dev</a>.</p>
-</div></section>`,
+`,
   },
 
   {

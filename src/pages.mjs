@@ -380,7 +380,6 @@ const replaced = new Set(newPages.map((p) => p.path));
 export const pages = [...newPages, ...oldPages.filter((p) => !replaced.has(p.path))];
 
 export const nav = [
-  ['/#split', 'The attack'],
   ['/verify', 'Verify'],
   ['/how-it-works', 'Architecture'],
   ['/pricing', 'Pricing'],
