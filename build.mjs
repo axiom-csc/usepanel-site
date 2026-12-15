@@ -3,7 +3,7 @@ import { rmSync, mkdirSync, writeFileSync, cpSync, readFileSync } from 'node:fs'
 import { pages, nav, SITE, EARLY } from './src/pages.mjs';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const markSrc = (home) => home ? '/assets/panel-mark-dark.svg' : '/assets/panel-mark.svg';
+const markSrc = () => '/assets/panel-mark.svg';
 
 const layout = (p) => {
   const home = p.path === '/';
@@ -20,7 +20,7 @@ const layout = (p) => {
 <meta property="og:type" content="website"><meta property="og:site_name" content="Panel"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/assets/og-image.png">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/assets/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<meta name="theme-color" content="${home ? '#08090A' : '#F7F7F5'}">
+<meta name="theme-color" content="#F7F7F5">
 <link rel="stylesheet" href="/assets/site.css">${home ? '\n<link rel="preload" href="/assets/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/home.css">' : ''}
 <script type="module" src="/assets/site.js"></script>
 </head><body>
