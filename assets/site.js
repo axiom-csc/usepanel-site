@@ -258,3 +258,15 @@ $('#audit-form')?.addEventListener('submit',e=> {
 });
 viewMode.subscribe(()=>{renderInspector();renderSetup();});
 viewMode.set(mode);renderDecision();initializeChain();
+
+/* Motion layer: reveal each section's parts in turn as they enter (transform and opacity only; content stays visible if this never runs). */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = $$('main h2, main section figure, main .proof-strip > div, .section-head p, .engineering-panel, .audit-card, .hero-product, .hero-copy .lede');
+  if (reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  targets.forEach((e, i) => { e.classList.add('rv'); e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.12 });
+  targets.forEach(e => io.observe(e));
+  setTimeout(() => targets.forEach(e => e.classList.add('in')), 4000);
+})();

@@ -3,11 +3,11 @@ export const home = `
   <h1 class="hero-h1">Your agents can<br>move money.</h1>
   <div class="hero-copy">
     <p class="lede">Panel decides before they act, proves every decision, and undoes what gets through.</p>
-    <div class="install-command" data-developer><code>$ pipx install panel-firewall</code><button type="button" data-copy="pipx install panel-firewall">Copy</button></div>
+    <div class="hero-bottom"><div class="install-command" data-developer><code>$ pipx install panel-firewall</code><button type="button" data-copy="pipx install panel-firewall">Copy</button></div>
     <div class="hero-actions"><a class="btn" href="#split">See the attack it stops ↓</a><a class="text-link" href="/how-it-works">Read the architecture</a></div>
-    <p class="telemetry"><span class="status-dot"></span> 1,099 tests passing, 7 skipped <span>·</span> <span class="mono">1.15 ms p50, 3.1 ms p95</span> <span>·</span> <a href="/how-it-works#latency">method</a></p>
+    <p class="telemetry"><span class="status-dot"></span> 1,099 tests passing, 7 skipped <span>·</span> <span class="mono">1.15 ms p50, 3.1 ms p95</span> <span>·</span> <a href="/how-it-works#latency">method</a></p></div>
   </div>
-  <div class="hero-product" id="demo">
+  <div class="hero-product" id="demo" data-ui>
     <div class="console-top"><span>POLICY WORKSPACE</span><span class="mono">sandbox / local</span></div>
     <div class="rule-builder">
       <label for="rule-input">Tell Panel a rule in plain English</label>
@@ -35,13 +35,13 @@ unlisted_tools: block</pre>
 </section>
 <h2 class="strip-h">Figures you can reproduce from the public repository</h2>
 <div class="proof-strip" aria-label="Figures you can reproduce from the public repository">
- <div><b>5 of 8</b><span>PARALLEL $40 REFUNDS ADMITTED</span><p>$200/hour cap. <code>usepanel demo --split</code></p></div>
- <div><b>1.15 ms</b><span>P50 · 3.1 MS P95 PER DECISION</span><p>Check, ledger write, Ed25519 receipt. <a href="/how-it-works#latency">Method</a></p></div>
- <div><b>1,099</b><span>TESTS PASSING, 7 SKIPPED</span><p>Including 24-thread and 6-process races</p></div>
- <div><b>3 of 3</b><span>SAMPLE LOGS VERIFIED CORRECTLY</span><p>Good passes; tampered and truncated fail. <a href="/verify">Run it</a></p></div>
+ <div><b>5 of 8</b><span>Run <code>usepanel demo --split</code>: five of eight parallel $40 refunds are admitted by a $200 hourly cap.</span></div>
+ <div><b>1.15 ms</b><span><a href="/how-it-works#latency">Measured</a> as the p50 of each decision (3.1 ms p95): check, ledger write, signed receipt.</span></div>
+ <div><b>1,099</b><span>tests passing and 7 skipped, including the 24-thread and 6-process race tests.</span></div>
+ <div><b>3 of 3</b><span><a href="/verify">Run it:</a> the good sample log passes, and the tampered and truncated copies fail.</span></div>
 </div>
 <section class="band split-band" id="split">
- <div class="section-head"><div><h2>Eight refunds, each one legal. Together, a breach.</h2></div><p>Per-call authorization cannot see it. A cumulative invariant, reserved in the same write as the check, can.</p></div>
+ <div class="section-head"><div><h2>Each refund legal. Together, a breach.</h2></div><p>Per-call authorization cannot see it. A cumulative invariant, reserved in the same write as the check, can.</p></div>
  <figure class="pic wide"><svg viewBox="0 0 960 270" role="img" aria-labelledby="splitsvg-t" class="splitsvg"><title id="splitsvg-t">Eight $40 refunds against a $200 cap: the first five are admitted, the last three are refused.</title>
   <line x1="30" y1="110" x2="930" y2="110" class="cap"/><text x="30" y="98" class="lbl">$200 hourly cap</text>
   ${[0,1,2,3,4,5,6,7].map((i)=>`<g><rect x="${40+i*112}" y="${230-(i+1)*24}" width="92" height="${(i+1)*24}" class="${i<5?'ok':'no'}"/><text x="${86+i*112}" y="248" class="n" text-anchor="middle">${i<5?'admitted':'refused'}</text><text x="${86+i*112}" y="${226-(i+1)*24}" class="v" text-anchor="middle">$${(i+1)*40}</text></g>`).join('')}
@@ -54,15 +54,15 @@ unlisted_tools: block</pre>
   NO INVERSE  8 x email.send_receipt   manual remediation required</pre><figcaption>Real output of <code>usepanel demo --split</code>. No account, no network, a temporary key and ledger.</figcaption></figure>
 </section>
 <section class="band" id="inbox">
- <div class="section-head"><div><h2>A person decides with the consequence in front of them.</h2></div><p>Exact arguments, the running total against the limit, who is asking and for whom, whether it can be undone, and when it expires. Approve and Deny cost the same.</p></div>
+ <div class="section-head"><div><h2>See the cost, then decide.</h2></div><p>Exact arguments, the running total against the limit, who is asking and for whom, whether it can be undone, and when it expires. Approve and Deny cost the same.</p></div>
  <figure class="pic"><img src="/assets/img/inbox.png" width="1512" height="804" alt="The Panel approval inbox showing a held payments.refund of 60: the rule that fired, the agent and delegating human, the exact arguments, a bar showing 120 already used plus this 60 of a 200 limit, and a Can be compensated badge with the compensating action." loading="lazy"><figcaption>The local approval inbox, as it is. Screenshot of a held $60 refund.</figcaption></figure>
 </section>
 <section class="band" id="verify">
- <div class="section-head"><div><h2>Verify it yourself. Change one receipt and watch it fail.</h2></div><p>A dependency-free script, Python 3.9 or later. <a class="text-link" href="/verify">Download the kit</a></p></div>
+ <div class="section-head"><div><h2>Change one receipt. Watch it fail.</h2></div><p>A dependency-free script, Python 3.9 or later. <a class="text-link" href="/verify">Download the kit</a></p></div>
  <figure class="pic"><img src="/assets/img/receipts.png" width="1568" height="695" alt="The receipt timeline after one receipt was altered: a red badge reads Chain broken at receipt 6, two receipts show FAILED and the rest verified." loading="lazy"><figcaption>The receipt timeline after one stored receipt was edited. Verification is recomputed from the signed bytes.</figcaption></figure>
 </section>
 <section class="band" id="recover">
- <div class="section-head"><div><h2>Recovery is a plan you can read, with the limits stated.</h2></div><p>Refunds can be compensated. Sent emails cannot be unsent, and Panel lists them as manual remediation instead of pretending.</p></div>
+ <div class="section-head"><div><h2>Recovery is a plan you can read.</h2></div><p>Refunds can be compensated. Sent emails cannot be unsent, and Panel lists them as manual remediation instead of pretending.</p></div>
  <figure class="pic"><img src="/assets/img/rollback.png" width="1568" height="670" alt="A rollback plan preview: three payments.refund steps marked compensatable with their reverse_refund actions, and three email.send_receipt steps marked irreversible, manual remediation required." loading="lazy"><figcaption>A rollback plan preview. Nothing runs from this page; it is run with a confirmed command.</figcaption></figure>
 </section>
 <section class="band" id="assurance">
@@ -76,7 +76,7 @@ unlisted_tools: block</pre>
 </section>
 <section class="engineering-band" aria-label="Performance and receipt integrity">
  <div class="engineering-panel" id="latency"><div class="between"><h2>The cost of certainty.</h2><b class="mono latency-number">1.15 ms p50<small>3.1 ms p95</small></b></div><p class="small">Engine overhead per decision. No model in the decision path.</p>
-<p class="meta">1,000 allowed calls to a fake connector, file-backed ledger, Apple M4, Python 3.11, 50 warm-up calls discarded. Excludes network, model and tool time. <a href="/how-it-works#latency">Full method</a>.</p>
+<p class="meta"><a href="/how-it-works#latency">Method:</a> 1,000 allowed calls to a fake connector, file-backed ledger, Apple M4, Python 3.11, 50 warm-up calls discarded. Excludes network, model and tool time.</p>
  </div>
  <div class="engineering-panel" id="chain"><h2>A history you can’t quietly rewrite.</h2><p class="small">Each receipt commits to the one before it. Change a value and verify the chain again.</p>
  <div class="chain" id="chain-blocks" aria-live="polite"></div><button type="button" class="btn ghost" id="tamper" disabled>Edit $500 → $50 in #1042</button><p class="meta" id="chain-feedback" role="status">Computing SHA-256 receipt chain…</p>
