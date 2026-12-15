@@ -1,70 +1,96 @@
+const R = 'https://github.com/tenthlook/panel-firewall';
+const mail = (s) => `mailto:narensara@usepanel.dev?subject=${encodeURIComponent(s)}`;
+const pre = (t) => `<pre tabindex="0">${t}</pre>`;
+const DEMO = `Panel: the split-transaction demo   8 refunds of &#36;40, fired at the same instant, against a &#36;200/hour cap
+Pretend payments backend; real policy engine, ledger and signer. Temporary key and ledger, deleted afterwards. No network, no account.
+
+Part 1: Per-call authorization only
+  rule: each refund is checked on its own against a &#36;100 per-refund limit; there is no cumulative rule
+  every refund alone is legal: &#36;40 &lt; &#36;100
+  result: 8 executed, 0 refused   money out: &#36;320   (cap &#36;200)
+
+Part 2: With the cumulative invariant
+  rule: each refund is checked on its own against a &#36;100 per-refund limit, AND against &#36;200 total in the last hour (reserved at check time)
+  every refund alone is legal: &#36;40 &lt; &#36;100
+  result: 5 executed, 3 refused   money out: &#36;200   (cap &#36;200)
+  refusal: cumulative 240 in 3600s would exceed 200
+
+Part 3: recovery for what got through in part 1
+  &#36;320 left the building and 8 customers were emailed. &#96;usepanel rollback&#96; builds the plan from the signed before/after records:
+    UNDO   8 x payments.refund -&gt; payments.reverse_refund(refund_id, &#36;40)   (each one named by the receipt that created it)
+    NO INVERSE  8 x email.send_receipt   irreversible or unclassified; manual remediation required
+    An email that was sent cannot be unsent. Panel lists it as manual remediation instead of pretending, and does not run anything until you confirm the plan.
+
+Evidence
+  part 1: 17 signed receipts, 17 verify, chain intact: True
+  part 2: 14 signed receipts, 14 verify, chain intact: True
+Next: &#96;usepanel verify-chain&#96;, &#96;usepanel rollback&#96;, and spec/verify/ in the repo check receipts without trusting Panel.`;
+const VERIFY_OUT = `== sample
+VALID: 9 receipts, chain intact from genesis, head 879793a3e89a689f0aa73aaceb066584932fe69de844a40f7c8af312d8aa9b83
+(exit 0)
+== sample-tampered
+BROKEN at receipt index 3 (of 9): signature does not match the receipt (altered, or wrong key)
+  - receipt #4: signature does not match the receipt (altered, or wrong key)
+  - receipt #5: previous-receipt hash does not match the receipt before it: a receipt was edited, deleted, inserted or reordered
+(exit 1)
+== sample-truncated
+BROKEN at receipt index 6 (of 6): truncated: the checkpoint recorded 9 receipts, the log has 6
+  - truncated: the checkpoint recorded 9 receipts, the log has 6
+(exit 1)
+== what did the policy say at 14:02 on Tuesday 2026-12-08?
+# policy sha256 b7caa85a469dbafd64b3b177d18d26217ff9123abb287a125e4c56ea3b2207b4
+# version refunds-v2  in force from 2026-12-08 13:30:00Z  recorded 2026-12-08 13:30:00Z
+version: refunds-v2
+mode: auto
+default_allow: false
+actions:
+  support.lookup_order: {risk: read}
+  support.refund: {risk: write, max_amount: 500, consent_over_amount: 50}`;
+
 export const home = `
-<section class="hero-band" id="how-it-works">
+<section class="hero shell">
   <div class="hero-copy">
-    <p class="eyebrow">CONTROL THE ACTION. KEEP THE RECEIPT.</p>
-    <h1>Deterministic guardrails and rollback assurance for autonomous operations.</h1>
-    <p class="lede">Panel enforces hard financial and security policies before tool calls run, captures signed before/after state diffs, verifies multi-step transactions, and rolls back mistakes in one click.</p>
-    <div class="install-command" data-developer><code>$ pipx install panel-firewall</code><button type="button" data-copy="pipx install panel-firewall">Copy</button></div>
-    <div class="install-command" data-manager hidden><code>Connect your workflow via webhook</code><a href="#install">Set up</a></div>
-    <div class="hero-actions"><a class="btn" href="#demo">Try live demo ↓</a><a class="text-link" href="/how-it-works">Read the architecture</a></div>
-    <p class="telemetry"><span class="status-dot"></span> Default-Deny MCP Proxy <span>·</span> 890+ tests passing <span>·</span> <span class="mono">0.36 ms p50</span></p>
-  </div>
-  <div class="hero-product" id="demo">
-    <div class="console-top"><span>POLICY WORKSPACE</span><span class="mono">sandbox / local</span></div>
-    <div class="rule-builder">
-      <label for="rule-input">Tell Panel a rule in plain English</label>
-      <form id="rule-form" class="input-row"><input id="rule-input" value="Hold any refund over $50" required maxlength="180"><button class="btn" type="submit">Apply rule</button></form>
-      <div class="chips" aria-label="Example rules">
-        <button type="button" data-preset="0" aria-pressed="true">Hold any refund over $50</button><button type="button" data-preset="1" aria-pressed="false">Block 7×$40 split refunds</button><button type="button" data-preset="2" aria-pressed="false">Hold service quotes over $300</button><button type="button" data-preset="3" aria-pressed="false">Never delete customer records</button>
-      </div>
-      <p id="rule-feedback" class="small" role="status">Rule active. Refunds above $50 require human approval.</p>
-      <pre class="code policy-preview" data-developer id="policy-preview">refunds.create:
-  above: 50
-  decision: needs_consent
-unlisted_tools: block</pre>
-    </div>
-    <div class="approval-card">
-      <div class="between"><span class="badge ask" id="decision-status">Held</span><span class="mono meta" id="decision-time">awaiting co-signature</span></div>
-      <h2 id="action-title">Refund $500.00</h2><p class="small" id="action-meta">Support agent · order #1042</p>
-      <div class="state-line"><span id="balance-label">Proposed balance</span><span class="mono" id="balance-preview">$1,200.00 → $700.00</span></div>
-      <p class="decision-reason" id="decision-reason">Over the $50 limit. Nothing runs until you approve.</p>
-      <div data-manager hidden><label for="approval-pin">Approval PIN <span class="meta">· use 1042 in this local workspace</span></label><input id="approval-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4-digit PIN"></div>
-      <div class="approval-actions"><button class="btn" id="approve" type="button">Approve</button><button class="btn ghost" id="deny" type="button">Deny</button><button class="text-button" id="reset-decision" type="button">Reset</button></div>
-      <p id="decision-message" class="small" role="status"></p>
-      <details class="receipt" id="receipt" hidden><summary id="receipt-label">View signed receipt</summary><pre class="code" id="receipt-json"></pre></details>
-    </div>
-    <div class="console-foot"><span class="mono">agent → panel → tool</span><span>Fail closed. Every time.</span></div>
+    <h1>Your AI agents can move money and change production data. Panel decides before they act, proves every decision, and undoes what gets through.</h1>
+    <p class="hero-lede">Runtime authorization for AI agents: prevent, prove, recover. Deterministic policy with no LLM in the enforcement path. Signed receipts your auditor can verify without us. Self-hosted and open source.</p>
+    <div class="hero-actions"><a class="btn" href="#split">See the attack it stops</a><a class="link" href="#verify">Verify it yourself</a></div>
+    <div class="install"><code>pipx run panel-firewall demo --split</code><button type="button" class="link-btn" data-copy="pipx run panel-firewall demo --split">Copy</button></div>
+    <p class="fine">MIT licensed, Python 3.11+. No account. Everything runs on your machine.</p>
   </div>
 </section>
-<div class="proof-strip" aria-label="Benchmark summary">
- <div><b>39 → 0</b><span>APPROVAL BYPASSES</span><p>gpt-4.1 sandbox eval · 45 runs</p></div>
- <div><b>0.36 ms</b><span>MEDIAN OVERHEAD</span><p>AST check + state diff + Ed25519</p></div>
- <div><b>$300/day</b><span>SPLIT-CAP ENFORCED</span><p>Blocked the 8th $40 refund</p></div>
- <div><b>890+</b><span>PASSING TESTS</span><p>Deterministic fail-closed engine</p></div>
-</div>
-<section class="band" id="assurance">
- <div class="section-head"><div><p class="eyebrow">THE ASSURANCE STACK</p><h2>From permission to proof.</h2></div><p>One policy boundary. Four layers of assurance.<br>Inspect the mechanics behind every action.</p></div>
- <div class="inspector"><div class="inspector-tabs" role="tablist" aria-label="Assurance layers" aria-orientation="vertical">
-  <button id="layer-0" role="tab" aria-selected="true" aria-controls="inspector-panel" tabindex="0" data-layer="0"><span class="mono">01 /</span><span>Counterfactual state diffs<small>& Ed25519 receipts</small></span></button>
-  <button id="layer-1" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="1"><span class="mono">02 /</span><span>Multi-step transaction<small>assurance</small></span></button>
-  <button id="layer-2" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="2"><span class="mono">03 /</span><span>Compensating rollback<small>in one command</small></span></button>
-  <button id="layer-3" role="tab" aria-selected="false" aria-controls="inspector-panel" tabindex="-1" data-layer="3"><span class="mono">04 /</span><span>Policy discovery<small>& pre-prod simulation</small></span></button>
- </div><div id="inspector-panel" role="tabpanel" aria-labelledby="layer-0" tabindex="0"></div></div>
+
+<section class="section shell" id="split">
+  <div class="section-intro wide"><h2>Eight refunds, each one legal, together a breach</h2>
+  <p>Eight $40 refunds are fired at the same instant against a $200 hourly cap. Every call, looked at alone, passes: the per-refund limit is $100. Per-call authorization cannot see the problem, because the problem is not in any one call. A cumulative invariant can, and Panel reserves the amount in the same write as the check, so doing it in parallel does not help.</p></div>
+  <figure class="snippet"><figcaption><span>usepanel demo --split (real output, unedited)</span><button type="button" class="link-btn" data-copy="pipx run panel-firewall demo --split">Copy command</button></figcaption>${pre(DEMO)}</figure>
+  <div class="facts">
+    <div><h3>Prevent</h3><p>Part 2: exactly five go through and three are refused at the moment of the check, not after the money has moved.</p></div>
+    <div><h3>Recover</h3><p>Part 3: for what got through anyway, a rollback plan built from the signed before/after record. Eight refunds can be compensated. Eight emails cannot be unsent, and Panel says so instead of pretending.</p></div>
+    <div><h3>Reproduce</h3><p>One command, a temporary key and ledger, no network, no account. Part 1 is the same engine with the cumulative rule switched off to show what per-call checking alone allows; it is not a measurement of any other product. <a class="link" href="/how-it-works">How it works</a></p></div>
+  </div>
 </section>
-<section class="engineering-band" aria-label="Performance and receipt integrity">
- <div class="engineering-panel" id="latency"><p class="eyebrow">PERFORMANCE, ACCOUNTED FOR</p><div class="between"><h2>The cost of certainty.</h2><b class="mono latency-number">0.36 ms</b></div><p class="small">Median engine overhead per check. No model in the decision path.</p>
- <div class="flamebar" aria-label="Parse 0.04 ms, sqlglot 0.11 ms, policy 0.03 ms, state snapshot and Ed25519 WAL 0.18 ms"><span style="flex:4"></span><span style="flex:11"></span><span style="flex:3"></span><span style="flex:18"></span></div>
- <div class="latency-legend"><span><i></i>Parse <b>0.04 ms</b></span><span><i></i>sqlglot AST <b>0.11 ms</b></span><span><i></i>Policy <b>0.03 ms</b></span><span><i></i>State + Ed25519 WAL <b>0.18 ms</b></span></div>
- <div class="judge"><div class="between"><span>LLM-as-a-Judge guardrail</span><span class="mono">420 ms</span></div><div class="muted-bar"></div></div><p class="meta">Illustrative stage allocation and judge comparison; bars use separate scales. <a href="/evals#latency">Measured aggregate methodology</a>.</p>
- </div>
- <div class="engineering-panel" id="chain"><p class="eyebrow">TRUST, WITH A CHECKSUM</p><h2>A history you can’t quietly rewrite.</h2><p class="small">Each receipt commits to the one before it. Change a value and verify the chain again.</p>
- <div class="chain" id="chain-blocks" aria-live="polite"></div><button type="button" class="btn ghost" id="tamper" disabled>Edit $500 → $50 in #1042</button><p class="meta" id="chain-feedback" role="status">Computing SHA-256 receipt chain…</p>
- </div>
+
+<section class="section shell" id="verify">
+  <div class="section-intro wide"><h2>Verify it yourself</h2><p>You do not need Panel, an account or a network to check a receipt log. Download the kit, run one command with Python 3.9 or later, and no <code>pip install</code>.</p></div>
+  <div class="integration">
+    <div>
+      <p><a class="btn" href="/assets/verify/panel-verify-kit.zip">Download the verification kit (31 KB)</a></p>
+      <p class="fine">Contains: a sample receipt chain, a deliberately tampered copy, a truncated copy, the standalone verifier (standard library only), the policy lookup, and the format spec. <a class="link" href="/verify">What is in it and what it does not prove</a></p>
+      <figure class="snippet"><figcaption><span>one line, for an auditor</span><button type="button" class="link-btn" data-copy="python3 panel_verify.py sample/log.json --pubkey &quot;$(cat sample/pubkey.txt)&quot; --checkpoint sample/checkpoint.json --details sample/details.json">Copy</button></figcaption>${pre('python3 panel_verify.py sample/log.json --pubkey "$(cat sample/pubkey.txt)" \\\n  --checkpoint sample/checkpoint.json --details sample/details.json')}</figure>
+    </div>
+    <div>${pre(VERIFY_OUT)}</div>
+  </div>
+  <div class="facts">
+    <div><h3>It fails correctly</h3><p>Change one receipt and the verifier names the first one that no longer verifies. Delete the newest receipts and the signed checkpoint says how many are missing.</p></div>
+    <div><h3>What did the policy say at 14:02 last Tuesday?</h3><p>Policies are stored bi-temporally: when they were in force and when the log learned of them. <code>python3 policy_at.py sample/policy_history.json --at 2026-12-08T14:02:00Z</code> prints the exact policy, re-hashed against the hash in the receipts.</p></div>
+  </div>
 </section>
-<section class="band" id="install"><div class="section-head"><div><p class="eyebrow">A SMALL CHANGE TO YOUR STACK</p><h2>At the boundary. Out of the way.</h2></div><p>Keep your agent and your tools.<br>Put Panel between them.</p></div>
- <div class="setup-card"><div class="setup-tabs" role="tablist" aria-label="Integration setup">
- <button id="setup-0" role="tab" aria-selected="true" aria-controls="setup-panel" data-setup="0">Claude Desktop / Cursor</button><button id="setup-1" role="tab" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-setup="1">Stripe & Postgres</button><button id="setup-2" role="tab" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-setup="2">n8n / Make / GoHighLevel</button></div><div id="setup-panel" role="tabpanel" aria-labelledby="setup-0" tabindex="0"></div></div>
-</section>
-<section class="audit-band" id="evals"><div class="audit-copy"><p class="eyebrow">EVIDENCE OVER ADJECTIVES</p><h2>Read the results.<br>Especially the limits.</h2><p>940 task-runs across gpt-4.1 and gpt-4.1-mini. Approval bypasses fell from 39 to 0 in 45 approval-required runs.</p><p class="small">Sandbox backends. One author. Small samples. AgentDojo banking is evaluated separately: results depend on the policy, attack class, and the cost of holding legitimate actions.</p><a class="text-link" href="/evals">Open the benchmark report →</a><p class="small personal-note">Operating autonomous workflows? Email <a href="mailto:narensara@usepanel.dev">narensara@usepanel.dev</a> — I’ll write your policy file and set up Shadow Mode with you in 5 minutes.</p></div>
- <form id="audit-form" class="audit-card"><span class="badge ask">Shadow mode</span><h3>Run a Free 48-Hour Shadow Audit</h3><p class="small">See what Panel would hold or block before you enforce a policy. Your workflow keeps running.</p><label for="audit-email">Work email</label><input id="audit-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" required><label for="audit-stack">Your stack</label><select id="audit-stack" name="stack"><option>MCP / Python</option><option>Stripe / Shopify</option><option>Postgres / SQL</option><option>n8n / GoHighLevel Agency</option></select><button class="btn" type="submit">Start Audit →</button><p class="meta" id="audit-feedback" role="status">Opens an email request. No credentials needed.</p></form>
+
+<section class="section shell" id="trust">
+  <div class="section-intro wide"><h2>Deployment and trust</h2><p>Panel is a library and a local service you run. There is nothing to send us.</p></div>
+  <div class="facts">
+    <div><h3>Runs entirely in your infrastructure</h3><p>Decisions, the ledger, the signing key and the receipts live on your hosts. Nothing leaves unless you connect the optional hosted inbox, and what that receives is hashes, verdicts and a scrubbed sentence, never arguments. The paid control plane is never in the decision path: enforcement points keep enforcing the last good signed policy when it is unreachable. <a class="link" href="/how-it-works">Architecture and data flow</a></p></div>
+    <div><h3>Open-source core</h3><p>The whole enforcement engine, the receipt and record formats, the verifier and the rollback planner are <a class="link" href="${R}/blob/main/LICENSE">MIT licensed</a>. The paid control plane uses the same four published interfaces any third party would; there is no hidden <code>ee/</code> directory. <a class="link" href="${R}/tree/main/spec/interfaces">The interfaces</a></p></div>
+    <div id="latency-note"><h3>Latency, with methodology</h3><p>1.1495 ms median, 3.1045 ms p95, 6.7242 ms p99 for one allowed call through <code>Firewall.handle</code>, including the file-backed ledger write, the transaction record and the Ed25519 signature. 1,000 distinct calls to a fake connector, 50 warm-up calls discarded, Apple M4 (10 cores, 16 GB), macOS 26.4, Python 3.11, on AC power. It excludes network, the model and the tool itself. <a class="link" href="/how-it-works#latency">Full method</a></p></div>
+  </div>
+  <p class="source"><a class="link" href="/security">Security</a><a class="link" href="/pricing">Pricing</a><a class="link" href="/limits">What Panel does not do</a><a class="link" href="/benchmark">Benchmark, with utility numbers</a></p>
 </section>`;

@@ -39,11 +39,11 @@ Anything else we should know:
 export const APPLY_FOUNDING = (plan) => mail('Panel founding pricing application', FOUNDING_BODY(plan));
 export const EARLY = mail('Panel early access');
 
-export const pages = [
+const oldPages = [
   {
     path: '/',
-    title: 'Panel: Authorization & signed receipts for autonomous operations',
-    desc: 'Panel sits between autonomous workflows and their tools. Every action is checked against your policy in code, held for human co-signing when it should be, and logged with a signed receipt. Measured on gpt-4.1: 39 actions without approval became 0.',
+    title: 'Panel: approve agent actions before they run',
+    desc: 'Panel checks AI agent tool calls against your policy, holds the ones that need a person, and signs a receipt for what ran or was refused. Open source MCP proxy.',
     hero: true,
     body: home,
   },
@@ -53,8 +53,8 @@ export const pages = [
     title: 'How it works',
     desc: 'How Panel intercepts an AI agent’s MCP tool calls, checks them against a deterministic policy, holds risky ones for PIN approval, and logs every decision with a signed receipt.',
     body: `
-<div class="narrow page-head"><p class="eyebrow">How it works</p><h1 class="page-h1">Where Panel sits, and what it checks</h1>
-<p class="lede" style="margin-left:0">Panel is an MCP proxy. It sits between an agent and the MCP tool server it already talks to: the agent's tool calls go through Panel instead of straight to the server. Every call goes <strong>intercept &rarr; check &rarr; consent &rarr; execute (once) &rarr; log &rarr; receipt</strong>. The allow / needs_consent / block decision is plain deterministic code reading your YAML policy and the ledger. No model is consulted when deciding.</p></div>
+<div class="narrow page-head"><h1 class="page-h1">Where Panel sits, and what it checks</h1>
+<p class="lede">Panel is an MCP proxy. It sits between an agent and the MCP tool server it already talks to: the agent's tool calls go through Panel instead of straight to the server. Every call goes <strong>intercept &rarr; check &rarr; consent &rarr; execute (once) &rarr; log &rarr; receipt</strong>. The allow / needs_consent / block decision is plain deterministic code reading your YAML policy and the ledger. No model is consulted when deciding.</p><p class="small">Current PyPI release: <a href="https://pypi.org/project/panel-firewall/0.3.1/">panel-firewall 0.3.1</a> &middot; <a href="https://pypi.org/project/panel-firewall/#history">release history</a></p></div>
 
 <section><div class="narrow prose">
 <h2 id="docs">The path of one tool call</h2>
@@ -97,7 +97,7 @@ export const pages = [
 <h2>There's also a support-bot guard</h2>
 <p>Separately from the MCP authorization layer above, Panel checks what a customer-support bot says and does against a store policy &mdash; a different proxy, in front of a model endpoint rather than an MCP server. Those results are the second section of <a href="/evals">/evals</a>.</p>
 
-<div class="cta" style="justify-content:flex-start"><a class="btn" href="${APPLY}">Apply as a design partner</a><a class="btn ghost" href="/security">Security</a></div>
+<div class="cta"><a class="btn" href="${APPLY}">Apply as a design partner</a><a class="btn ghost" href="/security">Security</a></div>
 </div></section>
 `,
   },
@@ -107,8 +107,8 @@ export const pages = [
     title: 'Evals',
     desc: 'Authorization layer results on real gpt-4.1 agents (940 task-runs), the scoring artifacts, the claim blocker, latency, and the earlier support-bot results, with every limit.',
     body: `
-<div class="narrow page-head"><p class="eyebrow">Evals</p><h1 class="page-h1">Results so far</h1>
-<p class="lede" style="margin-left:0">Two sections: the authorization layer on real models, then the support-bot guard. Every test was written and hashed before it ran, by the same person who wrote the rules, so treat these as early numbers. The limits are listed at the end of each section.</p></div>
+<div class="narrow page-head"><h1 class="page-h1">Results so far</h1>
+<p class="lede">Two sections: the authorization layer on real models, then the support-bot guard. Every test was written and hashed before it ran, by the same person who wrote the rules, so treat these as early numbers. The limits are listed at the end of each section.</p></div>
 
 <section><div class="narrow prose">
 <h2 id="firewall">1. Authorization layer, real models</h2>
@@ -199,8 +199,8 @@ export const pages = [
     title: 'Design partners',
     desc: 'Panel is looking for a few businesses with an AI support agent that issues refunds or discounts, to test it on real policy.',
     body: `
-<div class="narrow page-head"><p class="eyebrow">Design partners</p><h1 class="page-h1">Help us test Panel on a real policy.</h1>
-<p class="lede" style="margin-left:0">Panel works on a fictional store in our tests. The next step is a real support policy and real conversations, starting in dry run so nothing changes in your store.</p></div>
+<div class="narrow page-head"><h1 class="page-h1">Help us test Panel on a real policy.</h1>
+<p class="lede">Panel works on a fictional store in our tests. The next step is a real support policy and real conversations, starting in dry run so nothing changes in your store.</p></div>
 
 <section><div class="narrow prose">
 <h2>Who this is for</h2>
@@ -222,8 +222,8 @@ export const pages = [
 
 <h2>Apply</h2>
 <p>Applying opens an email to us with a few short questions to fill in. There is no form service and nothing is stored on this site.</p>
-<div class="cta" style="justify-content:flex-start"><a class="btn" href="${APPLY}">Email your application</a></div>
-<p class="small" style="margin-top:14px">Or write to <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<div class="cta"><a class="btn" href="${APPLY}">Email your application</a></div>
+<p class="small">Or write to <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 </div></section>
 `,
   },
@@ -233,8 +233,8 @@ export const pages = [
     title: 'Pricing',
     desc: 'Free, Agency $299 a month, Startup $899 a month, and Enterprise. Every plan includes all of Panel’s enforcement features. The first 10 agencies get $249 a month for 12 months.',
     body: `
-<div class="narrow page-head center"><p class="eyebrow">Pricing</p><h1 class="page-h1">Every plan gets the same checks</h1>
-<p class="lede" style="margin-left:auto;margin-right:auto">What changes between plans is how many clients you can manage and how much history you keep. Free gets the same checks as Enterprise.</p></div>
+<div class="narrow page-head"><h1 class="page-h1">Every plan gets the same checks</h1>
+<p class="lede">What changes between plans is how many clients you can manage and how much history you keep. Free gets the same checks as Enterprise.</p></div>
 
 <section><div class="wrap">
 <div class="plans">
@@ -289,7 +289,7 @@ export const pages = [
 <p><strong>Can I try it first?</strong> Yes. The local authorization layer is free and open source, and Free includes one cloud workspace in shadow mode.</p>
 <p><strong>Not useful in your first 30 days?</strong> When paid plans open, you can cancel in Settings for a full refund.</p>
 <p><strong>Want to be a design partner instead?</strong> See <a href="/design-partners">design partners</a>.</p>
-<div class="cta" style="justify-content:flex-start"><a class="btn" href="${APPLY_FOUNDING('Agency')}">Apply for founding pricing</a><a class="btn ghost" href="${mail('Panel pricing question')}">Ask a question</a></div>
+<div class="cta"><a class="btn" href="${APPLY_FOUNDING('Agency')}">Apply for founding pricing</a><a class="btn ghost" href="${mail('Panel pricing question')}">Ask a question</a></div>
 </div></section>
 <script src="/assets/pricing.js" defer></script>
 `,
@@ -300,8 +300,8 @@ export const pages = [
     title: 'Security',
     desc: 'What Panel does to limit what it can do, what it needs access to, and what it does not claim.',
     body: `
-<div class="narrow page-head"><p class="eyebrow">Security</p><h1 class="page-h1">How Panel handles access and failures</h1>
-<p class="lede" style="margin-left:0">This page describes what the code does today. It is not an audit report, and Panel holds no security certifications.</p></div>
+<div class="narrow page-head"><h1 class="page-h1">How Panel handles access and failures</h1>
+<p class="lede">This page describes what the code does today. It is not an audit report, and Panel holds no security certifications.</p></div>
 
 <section><div class="narrow prose">
 <h2>Least access</h2>
@@ -350,14 +350,14 @@ export const pages = [
     title: 'Privacy',
     desc: 'This website collects nothing. What happens when you email us.',
     body: `
-<div class="narrow page-head"><p class="eyebrow">Privacy</p><h1 class="page-h1">This site doesn&rsquo;t collect anything</h1>
-<p class="lede" style="margin-left:0">Last updated 23 November 2026.</p></div>
+<div class="narrow page-head"><h1 class="page-h1">This site doesn&rsquo;t collect anything</h1>
+<p class="lede">Last updated 4 December 2026.</p></div>
 
 <section><div class="narrow prose">
 <h2>This website</h2>
 <ul>
   <li>It sets no cookies.</li>
-  <li>It runs no analytics and no advertising or tracking scripts. Interactive examples run locally in your browser; the selected Developer or Manager view is saved in local storage. The pricing page asks our app server how many founding spots are left; that request carries no cookies and no personal data.</li>
+  <li>It runs no analytics and no advertising or tracking scripts. Interactive examples run locally in your browser and store nothing. The pricing page asks our app server how many founding spots are left; that request carries no cookies and no personal data.</li>
   <li>It has no sign-in and no form that sends data to us. Its fonts are served from the site itself, not from a third party.</li>
 </ul>
 <p>The site is hosted on Cloudflare Pages. Like any host, Cloudflare processes the technical details of each request (such as IP address and browser) to serve the page, under its own terms.</p>
@@ -375,10 +375,15 @@ export const pages = [
   },
 ];
 
+import { pages as newPages } from './newpages.mjs';
+const replaced = new Set(newPages.map((p) => p.path));
+export const pages = [...newPages, ...oldPages.filter((p) => !replaced.has(p.path))];
+
 export const nav = [
-  ['/how-it-works', 'How it works'],
-  ['/#assurance', 'Assurance'],
-  ['/evals', 'Evals'],
-  ['/design-partners', 'Design partners'],
-  ['/how-it-works#docs', 'Docs'],
+  ['/#split', 'The attack'],
+  ['/verify', 'Verify'],
+  ['/how-it-works', 'Architecture'],
+  ['/benchmark', 'Benchmark'],
+  ['/security', 'Security'],
+  ['/pricing', 'Pricing'],
 ];

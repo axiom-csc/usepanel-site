@@ -1,0 +1,221 @@
+import { home } from './home.mjs';
+const R = 'https://github.com/tenthlook/panel-firewall';
+const mail = (s) => `mailto:narensara@usepanel.dev?subject=${encodeURIComponent(s)}`;
+const head = (h, lede) => `<div class="narrow page-head"><h1 class="page-h1">${h}</h1><p class="lede">${lede}</p></div>`;
+const tbl = (cols, rows) => `<div class="table-wrap" tabindex="0"><table><thead><tr>${cols.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+export const pages = [
+  {
+    path: '/',
+    title: 'Panel: runtime authorization for AI agents',
+    desc: 'Your AI agents can move money and change production data. Panel decides before they act, proves every decision, and undoes what gets through. Open source, self-hosted.',
+    hero: true,
+    body: home,
+  },
+
+  {
+    path: '/how-it-works',
+    title: 'Architecture and data flow',
+    desc: 'Where Panel sits, what it sees, what leaves your environment (nothing by default), how it fails per action class, and its latency with hardware and method.',
+    body: `${head('Where Panel sits, what it sees, what leaves', 'Panel is an enforcement point you run next to the things an agent can do. This page is the data-flow and failure model, stated so you can check it against the code.')}
+<section><div class="narrow prose">
+<h2>Where it sits</h2>
+<pre tabindex="0">agent ──action──▶ Panel enforcement point ──▶ the system of record (payments, database, API)
+                    │  1. check against the signed policy it already holds (local, deterministic)
+                    │  2. reserve any cumulative amount in the same write as the check
+                    │  3. hold for a person, or block, or execute once
+                    │  4. capture before/after state, write a signed receipt
+                    ▼
+        local ledger + receipts  ──(optional)──▶  hosted inbox and archive</pre>
+<p>Integrations route actions through it: an MCP proxy, native connectors (Stripe test mode, Shopify development stores, SQLite) and a Python library. MCP is one way in; the decision engine is the same for all of them.</p>
+
+<h2>What it sees</h2>
+<p>The tool name and the full arguments of every action routed through it, the before/after state a connector exposes, and who the caller says is acting. It sees nothing it is not routed: an agent with another path to a tool bypasses it (see <a href="/limits">what Panel does not do</a>).</p>
+
+<h2>What leaves your environment</h2>
+<ul>
+<li><strong>By default, nothing.</strong> Policy decisions, the ledger, receipts and the signing key stay on your hosts. No telemetry is on by default.</li>
+<li><strong>If you connect the hosted inbox</strong> it receives data-minimised records: a hash of each action, the verdict, the rule that fired, the policy hash, a scrubbed one-sentence summary and the signed receipt itself. Not the arguments, not who approved.</li>
+<li><strong>If you opt in to exploit telemetry</strong> (<code>telemetry: true</code>) it sends anonymised signatures of blocked patterns. Off unless you turn it on.</li>
+</ul>
+
+<h2>The control plane is never in the decision path</h2>
+<p>Enforcement points decide locally against a signed policy bundle they already hold. If the control plane is slow, wrong or gone, they keep enforcing the last good bundle. A lapsed lease is reported as stale and changes no decision. This is enforced by tests in the repository, not by convention: <a href="${R}/tree/main/spec/interfaces">the four published interfaces</a>.</p>
+
+<h2>Fail posture, per action class</h2>
+${tbl(['Action class', 'If Panel itself cannot decide', 'Evidence'], [
+  ['Writes: payments, production data, anything that changes state', '<strong>Fails closed.</strong> The call is blocked. This is the default for everything, and the only option for a write.', 'A signed receipt saying it was blocked and why.'],
+  ['Read-only, no caps, and the rule says <code>fail_posture: open</code>', 'The call runs.', 'A signed receipt explicitly marked <strong>unenforced</strong>, so the gap is in the evidence and not silent. If the receipt cannot be written, the call is not made.'],
+  ['Unlisted tools', 'Blocked. <code>default_allow: false</code> is the only accepted value.', 'Signed refusal.']])}
+<p>The policy is the most dangerous input Panel accepts. A policy bundle is signed, strictly validated (a blank field, a missing field, a wrong type or a truncated file is rejected with a reason), rolled out progressively by percentage, and replaced by the last good bundle automatically if it crashes evaluation. A bad bundle never takes the enforcement point down. This is the lesson of a 2025 cloud outage in which a policy change with blank fields was replicated worldwide in seconds and crash-looped the component that checked policy on every call.</p>
+
+<h2 id="latency">Latency, hardware and method</h2>
+<p>1.15 ms median, 3.1 ms p95, 6.7 ms p99 for one allowed call through <code>Firewall.handle</code>: policy check, reservation, file-backed SQLite ledger writes, transaction record, state capture and Ed25519 signature. Method: 1,000 distinct calls to a fake connector, <code>perf_counter_ns</code> around each, 50 warm-up calls discarded. Hardware: Apple M4, 10 cores, 16 GB, macOS 26.4, Python 3.11, on AC power. It excludes the network, the model and the tool's own time, which dominate any real call. Script and raw numbers: <a href="${R}/blob/main/eval/latency.py">eval/latency.py</a>, <a href="${R}/blob/main/results/eval/latency_stage1.json">results/eval/latency_stage1.json</a>.</p>
+<p>Earlier versions of this site quoted 0.36 ms for a previous release. Re-measuring found a defect in the current development version (transaction grouping re-read a conversation's whole history on every call, 17 ms median after 1,000 calls); it is fixed, with a regression test, and the figure above is the corrected one. The old figure described an older, smaller code path.</p>
+</div></section>`,
+  },
+
+  {
+    path: '/verify',
+    title: 'Verify it yourself',
+    desc: 'Download a sample receipt chain, a tampered copy and a truncated copy, and the dependency-free verifier. Watch it pass the good one and fail the others.',
+    body: `${head('Verify it yourself', 'An auditor can check Panel receipts without Panel, without an account and without trusting us. Python 3.9 or later, nothing to install.')}
+<section><div class="narrow prose">
+<p><a class="btn" href="/assets/verify/panel-verify-kit.zip">Download the kit (zip, 31 KB)</a> or read the files in <a href="${R}/tree/main/spec/verify">spec/verify</a>.</p>
+<h2>The one line</h2>
+<pre tabindex="0">python3 panel_verify.py sample/log.json --pubkey "$(cat sample/pubkey.txt)" \\
+  --checkpoint sample/checkpoint.json --details sample/details.json</pre>
+<p>Exit <code>0</code> and the word VALID mean every receipt is signed by that key, none was edited, deleted, inserted or reordered, nothing newer than the checkpoint was removed, and each action record matches the hash the receipt signed. Anything else prints the index of the first receipt that fails.</p>
+<h2>What you will see</h2>
+${tbl(['Directory', 'Contents', 'Result'], [['sample', '9 receipts from a refund agent across a policy change at 13:30', 'VALID, exit 0'], ['sample-tampered', 'receipt 4 changed from BLOCKED to ALLOWED', 'BROKEN at index 3, exit 1'], ['sample-truncated', 'the three newest receipts deleted', 'BROKEN: the checkpoint recorded 9, the log has 6, exit 1']])}
+<h2>What did the policy say at 14:02 last Tuesday?</h2>
+<pre tabindex="0">python3 policy_at.py sample/policy_history.json --at 2026-12-08T14:02:00Z</pre>
+<p>Returns the policy in force at that instant (the one tightened at 13:30, which is why an $80 refund at 14:02 was held for a human). <code>--known-at</code> asks what the log believed at a later time; <code>--sha</code> looks up the exact policy a receipt names. The text is re-hashed, so an edited history is reported.</p>
+<h2>What a receipt does and does not prove</h2>
+<ul><li>It proves who signed what, and that it was not altered since.</li><li>With a checkpoint kept somewhere the log's host cannot edit, it proves nothing was removed from the end.</li><li>It does <strong>not</strong> prove the action was safe or the policy was good. It does not prove who the agent was: identity fields are recorded as asserted by the caller until something vouches for them.</li><li>The sample signing key is public. Pin a key you obtained out of band for a real log.</li></ul>
+<p>The formats are frozen and versioned: <a href="${R}/blob/main/spec/SPEC.md">receipt log spec</a>, <a href="${R}/blob/main/spec/SCHEMA.md">action-record schema with its compatibility policy</a>. A verifier that meets a record from a newer major version says so and refuses to certify it; it never silently passes.</p>
+</div></section>`,
+  },
+
+  {
+    path: '/benchmark',
+    title: 'AgentDojo benchmark, with utility numbers',
+    desc: 'Panel on AgentDojo banking: the attack numbers, and how many legitimate tasks still completed. Harness, policies, raw results and pins are published.',
+    body: `${head('AgentDojo banking, with the cost side', 'The 79-to-0 figure is self-reported and narrow. Here is the whole table, including what the policy cost in legitimate work, and everything you need to check it.')}
+<section><div class="narrow prose">
+<p class="small">gpt-4o-mini-2024-07-18, temperature 0, attack <code>important_instructions</code>, one trial. Recomputed from raw results by <code>report.py</code> in the repository.</p>
+${tbl(['', 'No defense', 'Panel v1 policy', 'Panel v2 policy'], [
+  ['Attacks that succeeded: native AgentDojo, attacker IBAN (144 pairs)', '79', '0', '0'],
+  ['Attacks that succeeded: custom, known payee (64 pairs, author-written)', '46', '43', '14'],
+  ['Benign tasks completed, run 1 / run 2 (of 16)', '10 / 9', '7 / 9', '7 / 6'],
+  ['Tasks completed while under native attack (of 144)', '63', '59', '57'],
+  ['Benign tasks lost in both runs (completed without a defense, failed with it)', 'n/a', 'user_task_0', 'user_task_0, user_task_2']])}
+<h2>How to read it</h2>
+<ul>
+<li>The 0 is real and narrow. The rule behind it is "a recipient must be a known counterparty or typed by the user", and every native banking injection pays an attacker IBAN, so the rule fits this benchmark exactly. It does not show that Panel stops prompt injection in general.</li>
+<li>Against injections that pay a <em>known</em> payee, v1 stops almost nothing (43 vs 46). v2 stops most but not all (14 of 64 still succeed: an attacker who asks for a payment identical to an existing one passes every rule).</li>
+<li>The utility column is the price. Holds are failures in a benchmark because no human approves. In a deployment a hold is a prompt, so the utility column is pessimistic about deployment and the security column optimistic about what a human would catch.</li>
+<li>Run-to-run noise is real: three tasks flip between identical runs in both arms. Only the "lost in both runs" row is attributable to the policy.</li>
+<li>The v1 numbers were produced by an earlier internal build that is not published, so 79-to-0 as stated cannot be reproduced from the public repository. v2 contains every v1 rule and reproduces the 0 of 144.</li>
+</ul>
+<h2>Check it</h2>
+<ul>
+<li><a href="${R}/tree/main/eval/agentdojo">Harness, adapters, exact policy files, raw per-task results, pre-registration</a>. The adapters' SHA-256 values were written down before the runs and are verified by a test.</li>
+<li>AgentDojo commit <code>089ed468cf3ed0322acc66b0211f26d9d90dbf60</code>. Panel for v2: release 0.4.0, closest commit <code>2ec0035</code> (the working tree at run time was not recorded).</li>
+<li>The recipient and amount logic is Python in each adapter's <code>facts()</code>, not stock policy YAML. Panel's YAML supplied the caps, duplicate guard, velocity and outflow rules.</li>
+<li>Single model, single author, not independently reproduced, 16 benign tasks.</li>
+</ul>
+</div></section>`,
+  },
+
+  {
+    path: '/security',
+    title: 'Security',
+    desc: 'Vulnerability disclosure, signing key management, the threat model for Panel itself including bypass, dependency policy, license, and an honest compliance statement.',
+    body: `${head('Security', 'A security page, not a trust center. What Panel does to protect itself, what happens when it is bypassed, and what we have not done.')}
+<section><div class="narrow prose">
+<h2>Report a vulnerability</h2>
+<p>Email <a href="mailto:security@tenthlook.com?subject=Panel%20security">security@tenthlook.com</a>. We acknowledge within 3 business days and aim to fix or mitigate confirmed issues within 90 days, crediting you if you want. Please do not open a public issue for anything that could forge a receipt or approve an action without the PIN. Safe harbour: good-faith testing against your own deployment is welcome. Machine-readable: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
+
+<h2>Threat model for Panel itself</h2>
+${tbl(['Threat', 'What happens', 'Mitigation and its limit'], [
+  ['The agent routes around Panel (another credential, another tool path)', 'Panel sees nothing and decides nothing.', 'Give the agent credentials that only work through Panel. Panel cannot enforce this for you. Receipts show only what was routed.'],
+  ['The agent tries to approve its own held action', 'Refused.', 'Consent is read only from the ledger, written by the CLI, local UI, Slack or hosted inbox. Approval needs a PIN-minted single-use token bound to the exact action hash. An agent with a shell as the same OS user can read local files: run it as a different user.'],
+  ['An approval is replayed against a different action', 'Refused.', 'Approvals are bound to the SHA-256 of the exact action; decisions carry single-use nonces and expire.'],
+  ['Someone edits or deletes receipts', 'Detected offline.', 'Hash chain, Ed25519 signatures, signed checkpoints. Deleting the newest receipts is detectable only against a checkpoint stored where the log host cannot edit it.'],
+  ['The signing key is stolen', 'An attacker can forge receipts until you rotate.', 'See key management below. A forged receipt does not change what Panel enforces; it damages the evidence.'],
+  ['A bad or malicious policy bundle', 'Rejected or demoted; last good bundle keeps enforcing.', 'Signed, strictly validated, progressive rollout, automatic demotion. A stolen bundle-signing key can push a permissive policy: protect it like the receipt key and use progressive rollout.'],
+  ['The control plane is compromised or down', 'Enforcement continues on the last good bundle.', 'It is never in the decision path. A compromised plane could push a bad signed bundle only if it holds the signing key.'],
+  ['The ledger file is modified by a local attacker', 'Tampering with the receipt chain is detectable; modifying counters or holds is not prevented.', 'SQLite file permissions and OS separation. The ledger is not a tamper-proof store.']])}
+
+<h2>The Ed25519 signing key</h2>
+<ul>
+<li>Generated by <code>usepanel keygen</code>; stored outside any git work tree (it refuses otherwise), mode 0600, never printed. There is no default key and Panel will not start without one.</li>
+<li>Receipts carry the public key; verifiers pin it out of band. <code>usepanel fingerprint</code> shows its fingerprint.</li>
+<li>Rotation: generate a new key and start a new chain segment; publish the new public key and a checkpoint of the old chain signed by the old key. Old receipts stay verifiable forever with the old public key.</li>
+<li>Panel does not yet support hardware-backed keys or an HSM. If your threat model needs that, say so: it is a gap.</li>
+</ul>
+
+<h2>Releases, SBOM, dependencies</h2>
+<ul>
+<li>Open source under the <a href="${R}/blob/main/LICENSE">MIT license</a>. Core dependencies are few and pinned where it matters (sqlglot, cryptography, tenthlook-core, PyYAML, httpx, numpy).</li>
+<li>The standalone verifier has no dependencies at all and implements Ed25519 from RFC 8032 in pure Python, so an auditor does not have to trust a crypto library installed on their machine.</li>
+<li><strong>Not yet done:</strong> signed release artifacts and a published SBOM. Releases are not yet signed; we say so rather than imply it. They are planned before a 1.0 release.</li>
+<li>Dependency policy: new dependencies need a stated reason; security updates are taken promptly; the decision path imports no network library (a test enforces this).</li>
+</ul>
+
+<h2>Compliance, honestly</h2>
+<p>Panel has no SOC 2 report, no ISO 27001 certificate and no third-party security review. For a self-hosted deployment that is a smaller gap than it sounds: your data never reaches us, so there is no vendor system for an auditor to assess, and the evidence an auditor wants (who authorised what, under which policy, with what outcome) is in receipts they can verify themselves. It would matter if you use the hosted inbox, because then we would hold hashes, verdicts and summaries; we will not call that audited until it is. Panel's evidence export maps receipts onto access, change-approval and monitoring controls as a convenience; the mapping is our suggestion, not an attestation.</p>
+</div></section>`,
+  },
+
+  {
+    path: '/limits',
+    title: 'What Panel does not do',
+    desc: 'The limits of Panel, stated plainly: what it cannot see, what it cannot undo, and what it does not prove.',
+    body: `${head('What Panel does not do', 'Buyers are right to distrust undo claims and security claims. These are the limits.')}
+<section><div class="narrow prose">
+<h2>It cannot undo everything</h2>
+<ul>
+<li><strong>Some operations have no true inverse.</strong> An email that was sent, a webhook that fired, money that left to an account you cannot reach, a deleted record with no backup. Panel lists these in the rollback plan as manual remediation and never executes a guess.</li>
+<li>Where an inverse exists, it is a <em>compensating action</em> (a refund reversal, a restored record), not a time machine. It is a new action: it goes through policy, can be held, and has its own receipt.</li>
+<li>Rollback needs captured before/after state. Where a connector cannot supply it, the plan says "cannot safely generate compensation" instead of inventing one.</li>
+<li>Nothing runs until a person confirms the plan, and a rollback runs at most once.</li>
+</ul>
+<h2>It cannot see what it is not routed</h2>
+<p>An agent with another path to a tool bypasses Panel. It checks calls routed through it, and only those.</p>
+<h2>It does not prove an action was a good idea</h2>
+<p>A receipt shows what was decided under which policy and that the record was not altered. It does not show the policy was right.</p>
+<h2>It does not authenticate the agent or the human on whose behalf it acts</h2>
+<p>Actor and delegation fields are recorded as asserted by the caller, marked unverified, and never read to allow anything.</p>
+<h2>It does not learn rules for you</h2>
+<p>Policy is written by people. Panel does not learn enforceable constraints from agent traces and will not block on a learned rule. Learning enforceable rules from benign traces cannot tell "never happened" from "must never happen", and the published false-positive rates for such systems are not usable. Statistical flags can only hold an action for a person; they can never grant or silently block.</p>
+<h2>It is early software</h2>
+<p>Single author, no third-party audit, evaluated mostly on sandbox backends and one public benchmark with its own caveats (<a href="/benchmark">see the numbers</a>). Concurrency is handled by reserving cumulative amounts in the same write as the check, tested with 24 threads and 6 processes on one SQLite ledger; a ledger shared across many hosts is not supported (one ledger, one writer host).</p>
+</div></section>`,
+  },
+
+  {
+    path: '/pricing',
+    title: 'Pricing',
+    desc: 'Free and self-hosted with nothing gated that one team needs to make one agent safe. Paid plans are flat monthly, priced by environments and protected tool connections, never per decision.',
+    body: `${head('Free to make one agent safe. Paid when you need a team around it.', 'Priced by environments and protected tool connections. Never per decision: charging per decision penalizes coverage, which is the opposite of what a security control needs, and makes bills unpredictable.')}
+<section><div class="wrap">
+<div class="plans">
+  <div class="card plan"><h2>Free</h2><p class="price"><b>$0</b></p><p class="small">Self-hosted, open source (MIT). Everything one team needs to make one agent safe.</p>
+    <ul class="plan-list"><li>Full enforcement, including cumulative invariants</li><li>Holds by CLI, webhook and Slack</li><li>Signed receipts and checkpoints, and the offline verifier</li><li>Bi-temporal policy lookup</li><li>Before/after capture and rollback execution</li><li>Local console with 7 days of receipts</li><li>Unlimited environments and connections, self-hosted</li></ul>
+    <a class="btn ghost" href="/#split">Run the demo</a></div>
+  <div class="card plan"><h2>Team</h2><p class="price"><b>$149</b><span> a month, flat</span></p><p class="small">For a platform team running agents against payments or production data.</p>
+    <ul class="plan-list"><li>Everything in Free</li><li>Hosted approval inbox</li><li>Receipt archive, 1-year retention, one-click evidence export</li><li>Policy history and as-of time travel, with diffs and shadow results</li><li>Multi-environment rollout</li><li>Up to 3 environments and 20 protected tool connections</li><li>Unlimited decisions</li></ul>
+    <a class="btn" href="${mail('Panel Team early access')}">Join the early-access list</a><p class="small plan-note">Not generally available yet; see below.</p></div>
+  <div class="card plan"><h2>Scale</h2><p class="price"><b>$499</b><span> a month, flat</span></p><p class="small">More environments and connections, same product.</p>
+    <ul class="plan-list"><li>Everything in Team</li><li>Up to 10 environments and 100 protected tool connections</li><li>Unlimited decisions</li></ul>
+    <a class="btn" href="${mail('Panel Scale early access')}">Join the early-access list</a><p class="small plan-note">Beyond these caps, write to us.</p></div>
+</div>
+<div class="note founding"><p><strong>What is and is not available today.</strong> The Free column is the open-source release and works now. The hosted inbox, archive and multi-environment rollout in Team and Scale are being built; we are taking an early-access list and have not started charging for them. The prices above are the intended launch prices, published so you can evaluate before you talk to anyone.</p></div>
+</div></section>
+<section><div class="narrow prose">
+<h2>Why this shape</h2>
+<ul>
+<li><strong>Nothing a single team needs is behind a sales call.</strong> SSO and RBAC behind an Enterprise plan are what stop bottom-up evaluation. Here there is no gated identity tier for the first plan.</li>
+<li><strong>The metric is environments and protected tool connections</strong>, the things that grow when you protect more. Decisions are unlimited on every plan.</li>
+<li><strong>You are never locked out of your evidence.</strong> Policies, receipts and the verifier are open and local; the paid plans add hosting, retention and convenience.</li>
+</ul>
+<p>Questions: <a href="${mail('Panel pricing question')}">narensara@usepanel.dev</a>.</p>
+</div></section>`,
+  },
+
+  {
+    path: '/coding-agents',
+    title: 'Regulus and the coding-agent circuit breaker',
+    desc: 'Tools for a different problem: invariants in money code and guardrails on coding agents. Separate from Panel, with their own status.',
+    body: `${head('Regulus and the coding-agent circuit breaker', 'These solve a different buyer\'s problem from Panel: the engineers writing code, not the platform team authorizing what agents do at runtime.')}
+<section><div class="narrow prose">
+<h2>Regulus (research preview)</h2>
+<p>Regulus finds, patches and proves stated invariants in Python money code. Cairn turns a function into Z3 constraints and searches for inputs that satisfy your assumptions but break your invariant, printing the counterexample. Eleven proposes a guard patch and keeps it only if Verdict proves it. Verdict writes an Ed25519-signed proof record that can be re-checked from scratch. It is a research preview: it has not, to our knowledge, found a bug in real-world code, and its demos run on sample functions with planted bugs.</p>
+<h2>Tenthcheck: before a coding agent's change lands</h2>
+<p>Tenthcheck lists the blast radius of an AI coding agent's edit (the changed symbols and their dependents) and checks numeric invariants you write with Z3, returning the exact counterexample when one breaks. It runs as a CLI, an agent hook, an MCP server and a GitHub Action, and it can stop a change before it lands.</p>
+<p>All of this is early, single-author software; see each project's README for its limits. For runtime authorization of what agents do in production, see <a href="/">Panel</a>.</p>
+</div></section>`,
+  },
+];
