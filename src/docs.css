@@ -1,5 +1,6 @@
-/* Subpages (html.docs): the homepage's type and surfaces. Nothing sits as bare text on the page ground:
-   the title sits on a header band, every section on its own sheet, code on a terminal, tables in a frame. */
+/* Subpages (html.docs). The pattern real product docs use: a sticky "On this page" sidebar,
+   one reading column, sections divided by space and a hairline (no box around every paragraph),
+   and the richness carried by the diagram, tables, code and callouts. */
 
 @font-face{font-family:"Geist";src:url("/assets/fonts/geist-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url("/assets/fonts/geist-mono-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -7,161 +8,140 @@
 .docs{
   --sans:"Geist",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --line:rgba(17,17,19,.09); --line-2:rgba(17,17,19,.14);
-  --fg-2:#52525b; --fg-3:#63636b; --col:960px;
-  --shadow-sheet:0 1px 2px rgba(16,24,40,.05),0 12px 32px -18px rgba(16,24,40,.16);
+  --ground:#fbfbfa; --line:#e9e9e6; --line-2:#dcdcd8;
+  --text:#3a3a40; --fg-2:#5c5c66; --fg-3:#80808a; --col:720px;
+  background:var(--ground);
 }
-.docs body{font-family:var(--sans);-webkit-font-smoothing:antialiased;background:var(--paper)}
-.docs h1,.docs h2,.docs h3{font-family:var(--sans);font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+.docs body{font-family:var(--sans);-webkit-font-smoothing:antialiased;background:var(--ground);color:var(--ink)}
+.docs h1,.docs h2,.docs h3{font-family:var(--sans);color:var(--ink)}
 .docs code,.docs pre,.docs .mono,.docs kbd{font-family:var(--mono)!important;letter-spacing:0}
-.docs main code{font-size:.88em!important;background:#f1f1ef;border:1px solid var(--line);border-radius:5px;padding:.05em .35em;color:var(--ink)}
-.docs main pre code{background:none;border:0;padding:0;color:inherit}
 .docs :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.docs main a:not(.btn){text-decoration-color:rgba(17,17,19,.3);text-underline-offset:3px}
-.docs main a:not(.btn):hover{text-decoration-color:var(--ink)}
 
-/* buttons, same as the homepage */
-.docs .btn{border-radius:999px!important;font-weight:550;min-height:40px;padding:10px 18px}
-.docs .btn:not(.ghost){background:var(--accent)!important;color:#fff!important;border:1px solid var(--accent)!important}
-.docs .btn.ghost{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line-2)!important}
-.docs .hdr .btn{min-height:36px;padding:8px 16px}
+/* header: a thin rule under the nav, like every docs site */
+.docs .hdr{border-bottom:1px solid var(--line)!important;min-height:64px}
+.docs .hdr .btn{min-height:34px;padding:7px 14px;border-radius:8px!important;font-size:13px!important;background:var(--ink)!important;color:#fff!important;border:1px solid var(--ink)!important}
+.docs .nav a{font-size:14px!important;color:var(--fg-2)!important}
+.docs .nav a:hover,.docs .nav [aria-current]{color:var(--ink)!important}
 
-/* page title on a header band */
-.docs main{padding-bottom:clamp(56px,7vw,104px)}
-.docs .page-head{position:relative;isolation:isolate;margin:0 calc(-1*var(--pad)) clamp(28px,3.5vw,48px)!important;padding:clamp(48px,6vw,88px) var(--pad) clamp(40px,5vw,64px)!important;background:#fff;border-bottom:1px solid var(--line);max-width:none!important}
-.docs .page-head::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 50% 90% at 85% 0%,rgba(33,64,216,.08),transparent 70%)}
-.docs .page-head>*{max-width:var(--col)!important;margin-inline:auto!important}
-.docs .page-h1{font-size:clamp(34px,4.2vw,56px)!important;line-height:1.04!important;letter-spacing:-.04em!important;margin-bottom:18px!important;text-wrap:balance}
-.docs .page-head .lede{font-size:clamp(17px,1.4vw,20px)!important;line-height:1.5;color:var(--fg-2)!important;max-width:var(--col)!important}
-.docs .page-head .lede+*{margin-top:12px}
+/* buttons */
+.docs main .btn{border-radius:8px!important;font-weight:550;min-height:38px;padding:9px 16px;font-size:14px!important}
+.docs main .btn:not(.ghost){background:var(--accent)!important;color:#fff!important;border:1px solid var(--accent)!important}
+.docs main .btn.ghost{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line-2)!important}
 
-/* every section on its own sheet */
-.docs main>section:not([class]){padding:0!important;border:0!important}
-.docs .narrow{padding-inline:0!important}
-.docs .prose.sheets{display:grid;gap:16px;max-width:var(--col);margin:0 auto 16px}
-.docs .sheet{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(24px,3vw,40px);box-shadow:var(--shadow-sheet);min-width:0}
+/* ---------- layout ---------- */
+.docs main{padding:0 var(--pad) clamp(64px,8vw,120px)!important}
+.docs .doc-layout{display:grid;grid-template-columns:200px minmax(0,var(--col));gap:clamp(40px,6vw,96px);max-width:calc(var(--col) + 200px + 96px);margin:0 auto;align-items:start}
+.docs .doc-solo{max-width:960px;margin:0 auto}
+.docs .doc-solo .page-head,.docs .doc-solo .prose{max-width:var(--col)}
+.docs .doc-main{min-width:0}
+.docs .doc-side{position:sticky;top:24px;padding-top:clamp(48px,6vw,80px)}
+.docs .toc-h{font-size:12.5px!important;font-weight:600;color:var(--ink)!important;margin:0 0 12px!important}
+.docs .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.docs .toc li{margin:0;padding:0}
+.docs .toc li::before{content:none!important}
+.docs .toc a{display:block;padding:5px 0 5px 14px;margin-left:-1px;border-left:1px solid transparent;font-size:13.5px;line-height:1.4;color:var(--fg-3)!important;text-decoration:none!important;transition:color .15s,border-color .15s}
+.docs .toc a:hover{color:var(--ink)!important}
+.docs .toc a[aria-current="true"]{color:var(--accent)!important;border-left-color:var(--accent);font-weight:500}
+
+/* ---------- page title ---------- */
+.docs .page-head{padding:clamp(48px,6vw,80px) 0 0!important;margin:0 0 8px!important;max-width:var(--col)!important;background:none!important;border:0!important}
+.docs .page-h1{font-size:clamp(30px,3vw,40px)!important;line-height:1.12!important;letter-spacing:-.03em!important;font-weight:600!important;margin:0 0 14px!important;max-width:none}
+.docs .page-head .lede{font-size:18px!important;line-height:1.6!important;color:var(--fg-2)!important;max-width:none!important;margin:0!important}
+.docs .page-head>*+*{margin-top:12px}
+
+/* ---------- sections: space and a hairline, no boxes ---------- */
+.docs main>section,.docs .doc-main>section,.docs .doc-solo>section{padding:0!important;border:0!important;background:none!important;margin:0!important}
+.docs .narrow,.docs .wrap{padding-inline:0!important;max-width:none!important;margin:0!important}
+.docs .sheet{padding:40px 0 0;margin-top:40px;border-top:1px solid var(--line)}
+.docs .prose>.sheet:first-child{border-top:0;margin-top:24px;padding-top:0}
 .docs .sheet>:first-child{margin-top:0!important}
-.docs .sheet>:last-child{margin-bottom:0!important}
-.docs .sheet h2{font-size:clamp(22px,1.9vw,28px)!important;line-height:1.15;margin:0 0 14px!important;max-width:none}
-.docs .sheet h3{font-size:18px!important;margin:28px 0 10px!important}
-.docs .sheet p,.docs .sheet li{font-size:16px!important;line-height:1.65;color:#3f3f46!important;max-width:72ch}
-.docs .sheet strong{color:var(--ink)}
-.docs .sheet ul,.docs .sheet ol{padding-left:0;margin:0 0 16px;list-style:none}
-.docs .sheet li{position:relative;padding-left:22px;margin:0 0 10px}
-.docs .sheet ul>li::before{content:"";position:absolute;left:4px;top:.68em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
-.docs .sheet ol{counter-reset:n}
-.docs .sheet ol>li{counter-increment:n;padding-left:32px}
-.docs .sheet ol>li::before{content:counter(n);position:absolute;left:0;top:.15em;width:22px;height:22px;border-radius:7px;background:#eef1fd;color:var(--accent);font:600 12px/22px var(--sans);text-align:center}
-.docs .sheet .small,.docs .sheet .meta{font-size:14px!important;color:var(--fg-3)!important}
+.docs main h2{font-size:22px!important;line-height:1.3!important;letter-spacing:-.02em!important;font-weight:600!important;margin:0 0 12px!important;max-width:none;scroll-margin-top:24px}
+.docs main h3{font-size:16px!important;font-weight:600!important;letter-spacing:-.01em!important;margin:28px 0 8px!important}
+.docs main p,.docs main li{font-size:15.5px!important;line-height:1.72!important;color:var(--text)!important;max-width:none}
+.docs main p{margin:0 0 14px}
+.docs main strong{color:var(--ink);font-weight:600}
+.docs main a:not(.btn){color:var(--ink)!important;text-decoration:underline;text-decoration-color:#c9c9c4;text-underline-offset:3px}
+.docs main a:not(.btn):hover{text-decoration-color:var(--ink)}
+.docs main ul,.docs main ol{padding-left:0;margin:0 0 16px;list-style:none}
+.docs main ul>li{position:relative;padding-left:20px;margin:0 0 8px}
+.docs main ul>li::before{content:"";position:absolute;left:3px;top:.72em;width:5px;height:5px;border-radius:50%;background:#a3a3ad}
+.docs main ol{counter-reset:n}
+.docs main ol>li{counter-increment:n;position:relative;padding-left:30px;margin:0 0 10px}
+.docs main ol>li::before{content:counter(n);position:absolute;left:0;top:.2em;width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--fg-2);font:500 11.5px/18px var(--sans);text-align:center}
+.docs main .small,.docs main .meta{font-size:13.5px!important;color:var(--fg-3)!important}
+.docs main code{font-size:.86em!important;background:#f1f1ee;border:1px solid var(--line);border-radius:5px;padding:.08em .35em;color:var(--ink)}
+.docs main pre code{background:none;border:0;padding:0;color:inherit}
 
-/* code: a dark terminal */
-.docs main pre{background:#111318!important;color:#e4e4e7!important;border:0!important;border-radius:12px;padding:18px 20px!important;font-size:13.5px!important;line-height:1.7!important;overflow-x:auto;white-space:pre;margin:16px 0!important;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+/* code blocks */
+.docs main pre{background:#16171c!important;color:#e6e6ea!important;border:0!important;border-radius:10px;padding:16px 18px!important;font-size:13px!important;line-height:1.7!important;overflow-x:auto;white-space:pre;margin:16px 0 18px!important}
 
-/* tables: framed, tinted header, quiet rows */
-.docs .table-wrap,.docs .tbl{border:1px solid var(--line)!important;border-radius:12px;overflow:auto;margin:18px 0!important;background:#fff}
-.docs main table{width:100%;border-collapse:collapse;font-size:14.5px}
-.docs main th,.docs main td{padding:12px 16px!important;text-align:left;vertical-align:top;border:0!important;border-top:1px solid var(--line)!important;color:#3f3f46}
-.docs main thead th{background:#f6f6f4;color:var(--fg-2);font-weight:550;font-size:13px;border-top:0!important}
+/* tables, Stripe-style */
+.docs .table-wrap,.docs .tbl{border:1px solid var(--line)!important;border-radius:10px;overflow:auto;margin:18px 0!important;background:#fff}
+.docs main table{width:100%;border-collapse:collapse}
+.docs main th,.docs main td{padding:11px 14px!important;text-align:left;vertical-align:top;border:0!important;border-top:1px solid var(--line)!important;font-size:14px!important;line-height:1.55;color:var(--text)}
+.docs main thead th{background:#f7f7f5;color:var(--fg-3);font-weight:500;font-size:12.5px!important;border-top:0!important}
 .docs main tbody th{color:var(--ink);font-weight:550}
-.docs .note{background:#f6f6f4!important;border:1px solid var(--line)!important;border-radius:12px;padding:16px 20px!important}
+.docs .note{background:#f4f6fe!important;border:1px solid #dfe4fb!important;border-radius:10px;padding:14px 16px!important;margin:16px 0}
+.docs .note p{margin:0!important}
 
-/* architecture diagram */
-.docs .flow{background:#f8f8f6;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.4vw,28px);margin:6px 0 18px}
-.docs .flow-row{display:grid;grid-template-columns:auto minmax(28px,64px) minmax(0,1.6fr) minmax(28px,48px) minmax(0,1fr);align-items:center}
-.docs .flow-row-b{grid-template-columns:auto minmax(28px,80px) auto;justify-content:start;margin-left:calc(var(--flow-x,0px))}
-.docs .node{background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.05)}
-.docs .node small{display:block;color:var(--fg-3);font-size:13px}
-.docs .node-panel{border-color:rgba(33,64,216,.45);box-shadow:0 0 0 4px rgba(33,64,216,.07);padding:14px 16px}
-.docs .node-panel b{display:block;font-weight:600;margin-bottom:8px}
-.docs .node-panel ol{list-style:none;margin:0;padding:0;counter-reset:s}
-.docs .node-panel li{counter-increment:s;position:relative;padding-left:26px!important;margin:0 0 6px!important;font-size:14px!important;line-height:1.45;color:#3f3f46!important}
-.docs .node-panel li::before{content:counter(s)!important;position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:6px;background:#eef1fd;color:var(--accent);font:600 11px/18px var(--sans);text-align:center}
-.docs .node-dim{background:transparent;border-style:dashed;color:var(--fg-2)}
-.docs .edge{position:relative;height:2px;background:var(--fg-3);margin:0 6px}
-.docs .edge::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--fg-3);border-right:0}
-.docs .edge span{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:12.5px;color:var(--fg-3);white-space:nowrap;font-family:var(--mono)}
-.docs .flow-down{width:2px;height:28px;background:var(--fg-3);margin:6px 0 6px 40%;position:relative}
-.docs .flow-down::after{content:"";position:absolute;left:-4px;bottom:-1px;border:5px solid transparent;border-top:7px solid var(--fg-3);border-bottom:0}
+/* ---------- architecture diagram ---------- */
+.docs .flow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;margin:8px 0 18px;background-image:radial-gradient(#e7e7e3 1px,transparent 1px);background-size:16px 16px}
+.docs .flow-row{display:grid;grid-template-columns:auto 52px minmax(0,1.7fr) 40px minmax(0,1fr);align-items:center}
+.docs .flow-row-b{grid-template-columns:auto 72px auto;justify-content:start}
+.docs .node{background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.docs .node small{display:block;color:var(--fg-3);font-size:12.5px}
+.docs .node-panel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(33,64,216,.1);padding:12px 14px}
+.docs .node-panel b{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.docs main .node-panel ol{margin:0!important;counter-reset:s!important}
+.docs main .node-panel li{counter-increment:s!important;padding-left:24px!important;margin:0 0 5px!important;font-size:13px!important;line-height:1.45!important}
+.docs main .node-panel li::before{content:counter(s)!important;width:16px;height:16px;top:1px;font-size:10.5px;line-height:15px;background:#eef1fd;border-color:#d5dcfa;color:var(--accent)}
+.docs .node-dim{border-style:dashed;color:var(--fg-2);box-shadow:none}
+.docs .edge{position:relative;height:1.5px;background:#9a9aa3;margin:0 6px}
+.docs .edge::after{content:"";position:absolute;right:-1px;top:-4px;border:4.5px solid transparent;border-left:6px solid #9a9aa3;border-right:0}
+.docs .edge span{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);font-size:11.5px;color:var(--fg-3);white-space:nowrap;font-family:var(--mono)}
+.docs .flow-down{width:1.5px;height:24px;background:#9a9aa3;margin:6px 0 6px 40%;position:relative}
+.docs .flow-down::after{content:"";position:absolute;left:-4px;bottom:-1px;border:4.5px solid transparent;border-top:6px solid #9a9aa3;border-bottom:0}
+
+/* ---------- composed bands on /how-it-works: same column, no card ---------- */
+.docs .doc-main>section.band{padding-top:40px!important;margin-top:40px!important;border-top:1px solid var(--line)!important;max-width:none}
+.docs .band .section-head{display:block!important;margin:0 0 16px}
+.docs .band .section-head p{font-size:15.5px!important;color:var(--fg-2)!important}
+.docs .band .pic{margin:16px 0 0!important;overflow:visible!important}
+.docs .band .pic img{width:100%!important;min-width:0!important;max-width:100%!important;border-radius:10px;border:1px solid var(--line-2);box-shadow:0 1px 2px rgba(16,24,40,.05),0 16px 40px -24px rgba(16,24,40,.25)}
+.docs .band figcaption{font-size:13.5px!important;color:var(--fg-3)!important;margin-top:10px}
+.docs .inspector,.docs .setup-card{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+
+/* ---------- pricing: three real cards ---------- */
+.docs .plans{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;margin:40px 0 16px!important}
+.docs .card.plan{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:0!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:14px;padding:26px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.docs .card.plan:nth-child(2){border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(33,64,216,.08)}
+.docs .card.plan h2{font-size:17px!important;margin:0 0 8px!important}
+.docs .card.plan .price{margin:0 0 8px!important}
+.docs .card.plan .price b{font-size:36px!important;letter-spacing:-.035em;font-weight:600;color:var(--ink)}
+.docs .card.plan .price span{color:var(--fg-3);font-size:14px}
+.docs .card.plan .small{font-size:14.5px!important;color:var(--fg-2)!important;margin-bottom:16px}
+.docs main .plan-list{list-style:none;padding:16px 0 0!important;margin:0 0 22px!important;border-top:1px solid var(--line)!important;flex:1}
+.docs main .plan-list li{padding-left:22px;margin:0 0 8px!important;font-size:14.5px!important;line-height:1.5!important}
+.docs main .plan-list li::before{left:2px;top:.42em;width:9px;height:5px;border-radius:0;background:none;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.docs .card.plan .btn{align-self:stretch}
+.docs .card.plan .plan-note{margin:10px 0 0!important;font-size:13px!important}
+.docs .doc-solo .sheet{max-width:var(--col)}
+
+.docs .ftr{font-family:var(--sans);border-top:1px solid var(--line)!important}
+
+/* ---------- narrow screens ---------- */
+@media(max-width:960px){
+  .docs .doc-layout{grid-template-columns:minmax(0,1fr)}
+  .docs .doc-side{display:none}
+  .docs .plans{grid-template-columns:1fr!important}
+}
 @media(max-width:800px){
   .docs .flow-row,.docs .flow-row-b{grid-template-columns:1fr;gap:0}
-  .docs .edge{width:2px;height:22px;margin:4px 0 4px 24px}
-  .docs .edge::after{right:auto;top:auto;left:-4px;bottom:-1px;border:5px solid transparent;border-top:7px solid var(--fg-3);border-bottom:0}
+  .docs .edge{width:1.5px;height:22px;margin:4px 0 4px 24px}
+  .docs .edge::after{right:auto;top:auto;left:-4px;bottom:-1px;border:4.5px solid transparent;border-top:6px solid #9a9aa3;border-bottom:0}
   .docs .edge span{left:12px;bottom:auto;top:50%;transform:translateY(-50%)}
   .docs .flow-down{margin-left:24px}
 }
-
-/* sections that are already composed (how-it-works bands): put them on a sheet too */
-.docs main>section.band{max-width:var(--col);margin:0 auto 16px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:16px;padding:clamp(24px,3vw,40px)!important;box-shadow:var(--shadow-sheet)}
-.docs main>section.band h2{font-size:clamp(22px,1.9vw,28px)!important;margin:0 0 12px!important}
-.docs main>section.band .section-head{display:block!important;margin-bottom:20px}
-.docs main>section.band .section-head p{color:var(--fg-2)!important;font-size:16px!important;margin-top:4px}
-.docs main>section.band .pic{margin:20px 0 0!important;overflow:visible!important}
-.docs main>section.band .pic img{width:100%!important;min-width:0!important;max-width:100%!important;border-radius:10px;border:1px solid var(--line-2);box-shadow:none}
-
-/* pricing: three real cards (a homepage rule had turned each card into a 3-column grid) */
-.docs .wrap{max-width:var(--col);margin:0 auto;padding-inline:0!important}
-.docs .plans{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;margin:0 0 16px!important}
-.docs .card.plan{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:0!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:16px;padding:28px!important;box-shadow:var(--shadow-sheet)}
-.docs .card.plan:nth-child(2){border-color:rgba(33,64,216,.45)!important;box-shadow:0 0 0 4px rgba(33,64,216,.06),var(--shadow-sheet)}
-.docs .card.plan h2{font-size:15px!important;letter-spacing:0;color:var(--fg-2);font-weight:550;margin:0 0 10px!important}
-.docs .card.plan .price{margin:0 0 10px!important}
-.docs .card.plan .price b{font-size:40px!important;letter-spacing:-.04em;font-weight:600}
-.docs .card.plan .price span{color:var(--fg-3);font-size:15px}
-.docs .card.plan .small{font-size:15px!important;color:var(--fg-2)!important;margin-bottom:16px}
-.docs .plan-list{list-style:none;padding:16px 0 0!important;margin:0 0 24px!important;border-top:1px solid var(--line)!important;flex:1}
-.docs .plan-list li{position:relative;padding-left:22px;margin:0 0 10px;font-size:15px!important;color:#3f3f46}
-.docs .plan-list li::before{content:"";position:absolute;left:2px;top:.45em;width:10px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
-.docs .card.plan .btn{align-self:stretch;height:auto!important;flex:none!important;writing-mode:horizontal-tb!important}
-.docs .card.plan .plan-note{margin:10px 0 0!important;font-size:13px!important}
-.docs .founding{margin:0!important}
-
-/* the design-partners call to action */
-.docs .cta{margin-top:20px}
-
-/* footer stays as it is, with the same type */
-.docs .ftr{font-family:var(--sans)}
-
-@media(max-width:900px){
-  .docs .plans{grid-template-columns:1fr!important}
-}
-@media(max-width:700px){
-  .docs .sheet{padding:22px 20px;border-radius:14px}
-  .docs main>section.band{padding:22px 20px!important}
-}
-.docs .sheet .node-panel li{counter-increment:s!important;padding-left:26px!important}
-.docs .card.plan .price b{color:var(--ink)!important}
-.docs .founding{margin:0 auto 16px!important}
-.docs .plan-list li{margin:0 0 8px!important;line-height:1.5}
-.docs .page-head.narrow{padding-inline:var(--pad)!important}
-.docs .page-head .lede{max-width:68ch!important;margin-inline:0!important}
-.docs .page-head>.lede{margin-inline:auto!important}
-.docs .page-head>.lede{max-width:min(var(--col),68ch)!important;margin-left:max(0px,calc((100% - var(--col))/2))!important;margin-right:auto!important}
-.docs .card.plan h2{font-size:22px!important;color:var(--ink)!important;letter-spacing:-.02em;font-weight:600;margin:0 0 6px!important}
-.docs main .sheet p{max-width:68ch}
-@media(max-width:600px){.docs .page-h1{font-size:28px!important;line-height:1.1!important}}
-
-/* ===== page header, take 2: one continuous ground with the nav, no band, no blur;
-   title and lede on the left, the page's sections listed on the right ===== */
-.docs .page-head{background:transparent!important;border-bottom:0!important;margin:0 auto clamp(24px,3vw,40px)!important;padding:clamp(36px,4.5vw,64px) 0 0!important;max-width:var(--col)!important;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:clamp(24px,4vw,56px);align-items:start}
-.docs .page-head.narrow{padding-inline:0!important}
-.docs .page-head::before{content:none!important}
-.docs .page-head>*{max-width:none!important;margin:0!important}
-.docs .page-head:not(:has(.toc)){grid-template-columns:minmax(0,1fr)}
-.docs .ph-text{min-width:0}
-.docs .page-h1{font-size:clamp(30px,3.3vw,44px)!important;line-height:1.08!important;letter-spacing:-.035em!important;margin:0 0 14px!important;max-width:22ch}
-.docs .page-head .lede,.docs .ph-text .lede{font-size:17px!important;line-height:1.6!important;color:var(--fg-2)!important;max-width:60ch!important;margin:0!important}
-.docs .ph-text>*+*{margin-top:12px}
-.docs .toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow-sheet);margin-top:6px!important}
-.docs .toc-h{font-size:13px!important;font-weight:600;color:var(--ink)!important;margin:0 0 10px!important}
-.docs .toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
-.docs .toc li{counter-increment:t;margin:0}
-.docs .toc a{display:flex;gap:10px;padding:6px 0;font-size:14px;line-height:1.35;color:var(--fg-2)!important;text-decoration:none!important;border-top:1px solid var(--line)}
-.docs .toc li:first-child a{border-top:0}
-.docs .toc a::before{content:counter(t);flex:none;width:18px;color:var(--fg-3);font:500 12px/1.6 var(--mono)}
-.docs .toc a:hover{color:var(--accent)!important}
-.docs .sheet h2{scroll-margin-top:24px}
-@media(max-width:900px){
-  .docs .page-head{grid-template-columns:1fr;padding-inline:var(--pad)!important}
-  .docs .toc{display:none}
-}
-.docs .page-head{row-gap:14px!important}
+.docs .prose>.sheet:first-child{margin-top:44px!important}
+.docs main .plan-list li{margin:0 0 6px!important}
+.docs main .plan-list li::before{top:.62em!important}

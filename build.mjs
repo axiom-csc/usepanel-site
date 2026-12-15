@@ -26,19 +26,20 @@ const sheetify = (html) => {
   return out;
 };
 
-// Subpage header: title and lede on the left, an "On this page" list of the page's sections on the right.
+// Subpage layout: a sticky "On this page" sidebar built from the section headings, and one reading column.
 const slug = (t) => t.replace(/<[^>]+>/g, '').toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const withToc = (html) => {
+  if (html.includes('class="plans"')) return `<div class="doc-solo">${html}</div>`;      // pricing keeps its own cards
   const items = [];
-  html = html.replace(/<div class="sheet"><h2([^>]*)>([\s\S]*?)<\/h2>/g, (m, attrs, text) => {
+  html = html.replace(/(<div class="sheet">|<section class="band"[^>]*>\s*(?:<div class="section-head"><div>)?)<h2([^>]*)>([\s\S]*?)<\/h2>/g, (m, pre, attrs, text) => {
     let id = (attrs.match(/id="([^"]+)"/) || [])[1];
     if (!id) { id = slug(text); attrs += ` id="${id}"`; }
     items.push([id, text.replace(/<[^>]+>/g, '')]);
-    return `<div class="sheet"><h2${attrs}>${text}</h2>`;
+    return `${pre}<h2${attrs}>${text}</h2>`;
   });
-  if (items.length < 3) return html;
-  const toc = `<nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol>${items.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>`;
-  return html.replace(/(<div class="narrow page-head">)([\s\S]*?)(<\/div>)/, (m, a, inner, c) => `${a}<div class="ph-text">${inner}</div>${toc}${c}`);
+  if (items.length < 3) return `<div class="doc-solo">${html}</div>`;
+  const toc = `<aside class="doc-side"><nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol>${items.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav></aside>`;
+  return `<div class="doc-layout">${toc}<div class="doc-main">${html}</div></div>`;
 };
 
 const layout = (p) => {

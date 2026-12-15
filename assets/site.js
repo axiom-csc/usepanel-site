@@ -291,3 +291,17 @@ viewMode.set(mode);renderDecision();initializeChain();
   // play only while on screen
   new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? v.play().catch(() => { v.controls = true; }) : v.pause()), { threshold: 0.35 }).observe(v);
 })();
+
+/* Docs sidebar: highlight the section being read. */
+(() => {
+  const links = $$('.doc-side .toc a'); if (!links.length || !('IntersectionObserver' in window)) return;
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const heads = [...byId.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  const set = (id) => links.forEach(a => a.setAttribute('aria-current', String(a === byId.get(id))));
+  if (heads[0]) set(heads[0].id);
+  const io = new IntersectionObserver(es => {
+    const v = es.filter(e => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top)[0];
+    if (v) set(v.target.id);
+  }, { rootMargin: '0px 0px -70% 0px' });
+  heads.forEach(h => io.observe(h));
+})();
