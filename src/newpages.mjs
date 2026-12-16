@@ -21,9 +21,9 @@ export const pages = [
 <section><div class="narrow prose">
 <h2 id="numbers">The numbers, and where they come from</h2>
 ${tbl(['Figure', 'What it is', 'Source'], [
-  ['1.15 ms p50, 3.1 ms p95', 'One allowed call through <code>Firewall.handle</code>, including ledger writes and the Ed25519 signature. Method and hardware <a href="#latency">below</a>.', '<a href="' + R + '/blob/main/eval/latency.py">eval/latency.py</a>, <code>results/eval/latency_stage1.json</code>'],
+  ['1.15 ms p50, 3.1 ms p95, on AC power', 'One allowed call through <code>Firewall.handle</code>, including ledger writes and the Ed25519 signature. It moves with power and thermal state: on battery the same machine measured 1.79 ms p50, 3.14 ms p95. Method and hardware <a href="#latency">below</a>.', '<code>usepanel bench</code> (runs <a href="' + R + '/blob/main/eval/latency.py">eval/latency.py</a>); recorded run: <a href="' + R + '/blob/main/results/eval/latency_stage1.json">results/eval/latency_stage1.json</a>'],
   ['1,208 tests passing, 7 skipped', 'The repository test suite, <code>pytest</code>, on a clean checkout of the 0.4.0 release commit in a fresh virtualenv.', 'Run it from a checkout.'],
-  ['3 of 3', 'Sample receipt logs judged correctly by the standalone verifier: the good one passes, the tampered and truncated copies fail.', '<a href="/verify#tamper-demo">Verify it yourself</a>'],
+  ['3 of 3', 'Sample receipt logs judged correctly by the standalone verifier: the good one passes, the tampered and truncated copies fail.', '<code>usepanel verify-kit</code>, or <a href="/verify#tamper-demo">verify it yourself</a> without installing Panel'],
   ['5 of 8', 'Parallel $40 refunds admitted under a $200 hourly cap by the cumulative invariant (per-call checks admit all 8).', '<code>usepanel demo --split</code>, <a href="#split">below</a>']])}
 <h2 id="docs">Where it sits</h2>
 <div class="flow" role="img" aria-label="An agent's action goes to the Panel enforcement point, which checks it against the signed policy it already holds, reserves any cumulative amount in the same write as the check, holds it for a person or blocks it or executes it once, then captures before and after state and writes a signed receipt. Allowed actions go on to the system of record. Receipts go to the local ledger, and optionally to the hosted inbox and archive.">
@@ -76,7 +76,7 @@ ${tbl(['Action class', 'If Panel itself cannot decide', 'Evidence'], [
 <p>The policy is the most dangerous input Panel accepts. A policy bundle is signed, strictly validated (a blank field, a missing field, a wrong type or a truncated file is rejected with a reason), rolled out progressively by percentage, and replaced by the last good bundle automatically if it crashes evaluation. A bad bundle never takes the enforcement point down. This is the lesson of a 2025 cloud outage in which a policy change with blank fields was replicated worldwide in seconds and crash-looped the component that checked policy on every call.</p>
 
 <h2 id="latency">Latency, hardware and method</h2>
-<p>1.15 ms median, 3.1 ms p95, 6.7 ms p99 for one allowed call through <code>Firewall.handle</code>: policy check, reservation, file-backed SQLite ledger writes, transaction record, state capture and Ed25519 signature. Method: 1,000 distinct calls to a fake connector, <code>perf_counter_ns</code> around each, 50 warm-up calls discarded. Hardware: Apple M4, 10 cores, 16 GB, macOS 26.4, Python 3.11, on AC power. It excludes the network, the model and the tool's own time, which dominate any real call. Script and raw numbers: <a href="${R}/blob/main/eval/latency.py">eval/latency.py</a>, <a href="${R}/blob/main/results/eval/latency_stage1.json">results/eval/latency_stage1.json</a>.</p>
+<p>1.15 ms median, 3.1 ms p95, 6.7 ms p99 for one allowed call through <code>Firewall.handle</code>: policy check, reservation, file-backed SQLite ledger writes, transaction record, state capture and Ed25519 signature. Method: 1,000 distinct calls to a fake connector, <code>perf_counter_ns</code> around each, 50 warm-up calls discarded; power: AC. Hardware: Apple M4, 10 cores, 16 GB, macOS 26.4, Python 3.11. The figure moves with power and thermal state: on battery, the same machine measured 1.79 ms p50 and 3.14 ms p95 warmed up, and 2.10 ms and 5.35 ms on a cold run (<code>usepanel bench</code> on the 0.4.0 commit). It excludes the network, the model and the tool's own time, which dominate any real call. Run it yourself with <code>usepanel bench --out latency.json</code>. Script and raw numbers: <a href="${R}/blob/main/eval/latency.py">eval/latency.py</a>, <a href="${R}/blob/main/results/eval/latency_stage1.json">results/eval/latency_stage1.json</a>.</p>
 <p>Earlier versions of this site quoted a lower figure measured on a previous release. Re-measuring found a defect in the current development version (transaction grouping re-read a conversation's whole history on every call, 17 ms median after 1,000 calls); it is fixed, with a regression test, and the figure above is the corrected one. The old figure described an older, smaller code path.</p>
 </div></section>
 <section><div class="narrow prose">
@@ -84,7 +84,8 @@ ${tbl(['Action class', 'If Panel itself cannot decide', 'Evidence'], [
 <p class="bigfig"><span class="fig">5 of 8</span>parallel $40 refunds are admitted by a $200 hourly cap. Per-call authorization cannot see the sum; a cumulative invariant, reserved in the same write as the check, can.</p>
 <figure class="chart"><div class="bars" role="img" aria-label="Eight $40 refunds against a $200 hourly cap: the first five, up to $200 cumulative, are admitted; the sixth to eighth would breach it and are refused."><div class="capline"><span>$200 hourly cap</span></div><div class="bar ok" style="height:11%"><span>$40</span></div><div class="bar ok" style="height:22%"><span>$80</span></div><div class="bar ok" style="height:33%"><span>$120</span></div><div class="bar ok" style="height:44%"><span>$160</span></div><div class="bar ok" style="height:55%"><span>$200</span></div><div class="bar no" style="height:66%"><span>$240</span></div><div class="bar no" style="height:77%"><span>$280</span></div><div class="bar no" style="height:88%"><span>$320</span></div></div>
    <div class="bar-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><p class="legend">Solid: admitted, refunds 1 to 5. Striped: refused at the moment of the check, refunds 6 to 8. Bars show the running total.</p></figure>
-<pre tabindex="0">$ pipx run panel-firewall demo --split
+<pre tabindex="0">$ pipx run --spec git+https://github.com/tenthlook/panel-firewall \\
+    usepanel demo --split
 per-call checks only
   8 executed, 0 refused
   money out $320 (cap $200)
@@ -135,10 +136,12 @@ no inverse
     desc: 'Download a sample receipt chain, a tampered copy and a truncated copy, and the dependency-free verifier. Watch it pass the good one and fail the others.',
     body: `${head('Verify it yourself', 'An auditor can check Panel receipts without Panel, without an account and without trusting us. Python 3.9 or later, nothing to install.')}
 <section><div class="narrow prose">
-<p><a class="btn" href="/assets/verify/panel-verify-kit.zip">Download the kit (zip, 31 KB)</a> or read the files in <a href="${R}/tree/main/spec/verify">spec/verify</a>.</p>
+<p><a class="btn" href="/assets/verify/panel-verify-kit.zip">Download the kit (zip, 32 KB)</a> or read the files in <a href="${R}/tree/main/spec/verify">spec/verify</a>. With Panel installed, <code>usepanel verify-kit</code> runs the same kit.</p>
 <h2>The one line</h2>
-<pre tabindex="0">python3 panel_verify.py sample/log.json --pubkey "$(cat sample/pubkey.txt)" \\
+<pre tabindex="0">cd panel-verify-kit/verify
+python3 ../panel_verify.py sample/log.json --pubkey "$(cat sample/pubkey.txt)" \\
   --checkpoint sample/checkpoint.json --details sample/details.json</pre>
+<p>Or all three samples at once: <code>sh verify.sh</code>. Its expected output is in <code>EXPECTED_OUTPUT.txt</code>.</p>
 <p>Exit <code>0</code> and the word VALID mean every receipt is signed by that key, none was edited, deleted, inserted or reordered, nothing newer than the checkpoint was removed, and each action record matches the hash the receipt signed. Anything else prints the index of the first receipt that fails.</p>
 <h2>What you will see</h2>
 ${tbl(['Directory', 'Contents', 'Result'], [['sample', '9 receipts from a refund agent across a policy change at 13:30', 'VALID, exit 0'], ['sample-tampered', 'receipt 4 changed from BLOCKED to ALLOWED', 'BROKEN at index 3, exit 1'], ['sample-truncated', 'the three newest receipts deleted', 'BROKEN: the checkpoint recorded 9, the log has 6, exit 1']])}
@@ -354,15 +357,15 @@ ${tbl(['Threat', 'What happens', 'Mitigation and its limit'], [
     path: '/docs',
     title: 'Docs: install, audit, shadow mode, enforce',
     desc: 'The engineer’s path from install to enforcement: draft a policy from your real tools, run in shadow mode, read the report, turn enforcement on, verify the receipts.',
-    body: `${head('Docs', 'From install to enforcement, for the engineer deploying Panel. Commands marked <em>repository</em> are in the main branch but not yet in a PyPI release; everything else is in <a href="https://pypi.org/project/panel-firewall/0.3.1/">panel-firewall 0.3.1</a>.')}
+    body: `${head('Docs', 'From install to enforcement, for the engineer deploying Panel. Install from GitHub: that is version 0.4.0, which everything here describes. The PyPI package is still 0.3.1 and lacks <code>demo --split</code>, <code>audit</code>, <code>rollback</code>, <code>verify-kit</code> and <code>bench</code>.')}
 <section><div class="narrow prose">
 <h2 id="install">Install</h2>
-<pre tabindex="0">pipx install panel-firewall</pre>
+<pre tabindex="0">pipx install git+https://github.com/tenthlook/panel-firewall</pre>
 <p>Python package, MIT licensed, runs on your own hosts. Nothing is sent anywhere by default.</p>
 <h2 id="audit">Audit your agent’s real tools</h2>
 <p>Point Panel at the command that starts your MCP tool server. It asks the server for its tool list, classifies each tool, and writes a starter policy for a person to review. It never calls a tool and needs no keys.</p>
 <pre tabindex="0">usepanel init -- npx -y @modelcontextprotocol/server-filesystem /workspace</pre>
-<p>The starter policy errs toward blocking: destructive and unclassified tools are <code>allowed: false</code>, money-like tools get a cap of 0 until you set one, and every write needs approval. <em>Repository:</em> <code>usepanel audit --policy panel.yaml -- &lt;cmd&gt;</code> also checks an existing policy for missing controls. The <a href="/crash-test">crash test</a> runs the same kind of check in a browser on pasted definitions.</p>
+<p>The starter policy errs toward blocking: destructive and unclassified tools are <code>allowed: false</code>, money-like tools get a cap of 0 until you set one, and every write needs approval. <code>usepanel audit --policy panel.yaml -- &lt;cmd&gt;</code> also checks an existing policy for missing controls. The <a href="/crash-test">crash test</a> runs the same kind of check in a browser on pasted definitions.</p>
 <h2 id="shadow">Shadow mode for 48 hours</h2>
 <pre tabindex="0">usepanel keygen
 usepanel pin set
@@ -383,9 +386,10 @@ ${tbl(['Rule key', 'What it does'], [
   ['<code>path_args</code>, <code>allowed_roots</code>, <code>protected</code>', 'Restrict file tools to named folders and protect secrets.']])}
 <h2 id="verify">Verify the record</h2>
 <pre tabindex="0">usepanel verify-chain</pre>
-<p>Checks every receipt's signature and chain link. For auditors there is a standalone verifier with no dependencies: <a href="/verify">verify it yourself</a> (<em>repository</em>). How the receipts are built: <a href="/security#receipts">security</a>.</p>
-<h2 id="more">Also in the repository</h2>
+<p>Checks every receipt's signature and chain link. For auditors there is a standalone verifier with no dependencies: <code>usepanel verify-kit</code> runs it on a good, a tampered and a truncated sample log, or <a href="/verify">download it</a> and run it without Panel. How the receipts are built: <a href="/security#receipts">security</a>.</p>
+<h2 id="more">Also in 0.4.0</h2>
 <ul>
+<li><code>usepanel bench --out latency.json</code>: the latency benchmark behind the figure on <a href="/how-it-works#latency">how it works</a>.</li>
 <li><code>usepanel demo --split</code>: eight $40 refunds against a $200 hourly cap, with and without the cumulative invariant.</li>
 <li><code>usepanel rollback &lt;transaction_id&gt; --policy panel.yaml</code>: review a precomputed compensation plan and run it after confirming.</li>
 <li><code>usepanel policy-at</code>: the policy that was in force at a given time.</li>

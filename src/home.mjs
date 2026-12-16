@@ -1,7 +1,8 @@
 // Homepage: written for the person who owns the risk (support lead, agency owner, ops manager, founder).
 // Engineer detail lives on /how-it-works, /security, /docs and /verify; this page links there instead of repeating it.
 // Numbers: the eight $40 refunds, $100 per-refund limit, $200 hourly cap, 5 through / 3 stopped are `usepanel demo --split`
-// (panel_firewall/firewall/demo_split.py). 39 -> 0 of 45 is results/llm_report.md. Demo-workspace amounts are illustrative.
+// (panel_firewall/firewall/demo_split.py), reproduced from the public GitHub repo at 64111b9 on 2026-12-15. Demo-workspace amounts are illustrative.
+// Install source is GitHub: PyPI still has 0.3.1, which has no demo --split, verify-kit or bench.
 const NAREN = 'mailto:narensara@usepanel.dev?subject=' + encodeURIComponent('Set up Panel shadow mode with me');
 
 export const home = `
@@ -81,7 +82,7 @@ export const home = `
   <ol class="h-rungs">
     <li><span class="h-n">1</span><div><h3>Play with the demo</h3><p>Set a rule and watch a $500 refund wait for approval. It runs in your browser.</p></div><a class="btn ghost" href="#demo">Open the demo</a></li>
     <li><span class="h-n">2</span><div><h3>Crash-test your agent's tools</h3><p>Paste the list of tools your agent can use, or pick a support bot, billing agent or CRM agent. You get back what it could do that you probably don't want, and the rule that stops each one. Nothing you paste leaves your browser.</p></div><a class="btn ghost" href="/crash-test">Run the crash test</a></li>
-    <li><span class="h-n">3</span><div><h3>Run the audit on your own machine</h3><p>One command reads your agent's real tool list and drafts a rule file. Then shadow mode watches real traffic for 48 hours and reports what it would have stopped, while stopping nothing. Nothing leaves your machine.</p><p class="h-cmd"><code>pipx run panel-firewall init -- &lt;the command that starts your tools&gt;</code></p></div><a class="btn ghost" href="/docs">The steps for your engineer</a></li>
+    <li><span class="h-n">3</span><div><h3>Run the audit on your own machine</h3><p>One command reads your agent's real tool list and drafts a rule file. Then shadow mode watches real traffic for 48 hours and reports what it would have stopped, while stopping nothing. Nothing leaves your machine.</p><p class="h-cmd"><code>pipx run --spec git+https://github.com/tenthlook/panel-firewall usepanel init -- &lt;the command that starts your tools&gt;</code></p></div><a class="btn ghost" href="/docs">The steps for your engineer</a></li>
     <li class="h-offer"><span class="h-n">4</span><div><h3>Let Naren set it up with you</h3><p>Email Naren, who builds Panel. He'll write your rule file with you and set up shadow mode in five minutes. After 48 hours you see exactly what Panel would have stopped. Free, and no passwords or API keys are needed to start.</p></div><a class="btn" href="#audit">Book the 5-minute setup</a></li>
     <li><span class="h-n">5</span><div><h3>Turn enforcement on</h3><p>Now Panel actually stops things. Free and self-hosted for one team. The Team plan ($149 a month, flat, early access) adds a hosted approval inbox and a year of records.</p></div><a class="btn ghost" href="/pricing">See pricing</a></li>
   </ol>
@@ -111,7 +112,7 @@ export const home = `
   <div class="h-proof-grid">
     <div><h3>Nobody can quietly edit the history</h3><p>Change one number in Panel's record and the whole history fails the check, and anyone can run that check without us. <a href="/security#receipts">How the record is sealed &rarr;</a></p></div>
     <div><h3>Your rules decide, not an AI</h3><p>Whether an action is allowed or blocked comes from rules you wrote. Panel never uses an AI's judgment to let something through. <a href="/how-it-works#decision-path">What is in the decision &rarr;</a></p></div>
-    <div><h3>Tested, with the limits stated</h3><p>In 45 test runs of a real AI agent (gpt-4.1), actions that needed a person and ran without one went from 39 to 0. Test systems, one author, a small sample. <a href="/evals">Full results and limits &rarr;</a></p></div>
+    <div><h3>Tested, with the limits stated</h3><p>Panel has been tested against real AI agents and a public attack benchmark. The results, and what they don’t show, are published in full. <a href="/evals">Full results and limits &rarr;</a></p></div>
   </div>
 </section>
 
@@ -133,7 +134,7 @@ export const home = `
 <section class="h-sec h-devs" id="engineers" aria-labelledby="dev-h">
   <div><h2 id="dev-h">For engineers</h2><p>Open source (MIT), self-hosted, fails closed. The full architecture, threat model and docs are one click away.</p></div>
   <div class="h-devs-r">
-    <div class="install-command"><code><span class="prompt" aria-hidden="true">$</span> pipx install panel-firewall</code><button type="button" data-copy="pipx install panel-firewall">Copy</button></div>
+    <div class="install-command"><code><span class="prompt" aria-hidden="true">$</span> pipx install git+https://github.com/tenthlook/panel-firewall</code><button type="button" data-copy="pipx install git+https://github.com/tenthlook/panel-firewall">Copy</button></div>
     <p class="h-devlinks"><a href="/how-it-works">Architecture</a><a href="/docs">Docs</a><a href="/security">Security</a><a href="/verify">Verify a record</a><a href="https://github.com/tenthlook/panel-firewall">GitHub</a></p>
   </div>
 </section>`;
