@@ -22,7 +22,7 @@ export const pages = [
 <h2 id="numbers">The numbers, and where they come from</h2>
 ${tbl(['Figure', 'What it is', 'Source'], [
   ['1.15 ms p50, 3.1 ms p95', 'One allowed call through <code>Firewall.handle</code>, including ledger writes and the Ed25519 signature. Method and hardware <a href="#latency">below</a>.', '<a href="' + R + '/blob/main/eval/latency.py">eval/latency.py</a>, <code>results/eval/latency_stage1.json</code>'],
-  ['1,099 tests passing, 7 skipped', 'The repository test suite, <code>pytest</code>.', 'Run it from a checkout.'],
+  ['1,208 tests passing, 7 skipped', 'The repository test suite, <code>pytest</code>, on a clean checkout of the 0.4.0 release commit in a fresh virtualenv.', 'Run it from a checkout.'],
   ['3 of 3', 'Sample receipt logs judged correctly by the standalone verifier: the good one passes, the tampered and truncated copies fail.', '<a href="/verify#tamper-demo">Verify it yourself</a>'],
   ['5 of 8', 'Parallel $40 refunds admitted under a $200 hourly cap by the cumulative invariant (per-call checks admit all 8).', '<code>usepanel demo --split</code>, <a href="#split">below</a>']])}
 <h2 id="docs">Where it sits</h2>
@@ -63,7 +63,7 @@ ${tbl(['Figure', 'What it is', 'Source'], [
 <h2 id="decision-path">What is in the decision path</h2>
 <p>The allow / needs_consent / block verdict comes from <code>policy.evaluate</code>: a pure function of the action, your YAML policy and a snapshot of the ledger. Same inputs, same verdict. No language model, no embedding and no network call is involved, and anything it cannot interpret is a block.</p>
 <p>One statistical component can sit in the path, and only if you turn it on: <code>anomaly.check</code> (<code>panel_firewall/firewall/anomaly.py</code>, called from <code>engine.py</code>). It is off by default and runs only when the policy has a top-level <code>anomaly:</code> key. It compares an action with percentiles and z-scores over this deployment's own executed history. It can only move a verdict toward more restriction: from allow to needs_consent, in enforce mode, for a non-read action, and only when you set <code>anomaly.hold_severity</code>. It never blocks, and it never allows anything the deterministic engine held or blocked. So the precise claim is: <strong>no model decides, and nothing statistical can grant or refuse; an opt-in statistical check can hold an action for a person.</strong></p>
-<p>Panel does not learn enforceable rules from traces. Two attempts at automatic rule discovery produced no rule we would enforce; see <a href="/limits">what Panel does not do</a>. What it has instead is deterministic: per-call rules, cumulative invariants reserved in the same write as the check, simulation against a copy of the ledger, and a rollback plan computed before anything runs.</p>
+<p>Panel does not learn enforceable rules from traces. Two attempts at automatic rule discovery, free and targeted, produced no rule we would enforce; the null result is written up in <a href="${R}/blob/main/docs/NEGATIVE_RESULTS.md">docs/NEGATIVE_RESULTS.md</a>. See also <a href="/limits">what Panel does not do</a>. What it has instead is deterministic: per-call rules, cumulative invariants reserved in the same write as the check, simulation against a copy of the ledger, and a rollback plan computed before anything runs.</p>
 
 <h2>The control plane is never in the decision path</h2>
 <p>Enforcement points decide locally against a signed policy bundle they already hold. If the control plane is slow, wrong or gone, they keep enforcing the last good bundle. A lapsed lease is reported as stale and changes no decision. This is enforced by tests in the repository, not by convention: <a href="${R}/tree/main/spec/interfaces">the four published interfaces</a>.</p>
@@ -391,6 +391,21 @@ ${tbl(['Rule key', 'What it does'], [
 <li><code>usepanel policy-at</code>: the policy that was in force at a given time.</li>
 </ul>
 <p>Architecture, data flow and failure posture: <a href="/how-it-works">how it works</a>. Integration setup for MCP clients, Stripe and Postgres, and workflow tools: <a href="/how-it-works#install">setup</a>.</p>
+</div></section>`,
+  },
+
+  {
+    path: '/contact',
+    title: 'Contact',
+    desc: 'Get help setting up Panel, ask for the free 48-hour shadow audit, or report a security issue.',
+    body: `${head('Contact', 'Panel is built by one person, Naren. Email goes straight to him.')}
+<section><div class="narrow prose">
+<h2 id="setup">Help setting up Panel</h2>
+<p>Email <a href="${mail('Help setting up Panel')}">narensara@usepanel.dev</a>. Say what your agent is allowed to do (refunds, customer emails, CRM changes, database queries) and what it runs on. Naren will write your policy file with you and set up shadow mode in about five minutes; for 48 hours Panel watches and stops nothing, then you see what it would have held or blocked. Or use the <a href="/#audit">audit request form</a>.</p>
+<h2 id="issues">Bugs and questions about the code</h2>
+<p>Open an issue on <a href="${R}/issues">GitHub</a>.</p>
+<h2 id="security">Security issues</h2>
+<p>Email <a href="mailto:security@tenthlook.com?subject=Panel%20security">security@tenthlook.com</a>, not a public issue. Details on the <a href="/security">security page</a>.</p>
 </div></section>`,
   },
 

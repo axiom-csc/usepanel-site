@@ -70,7 +70,7 @@ ${(p.scripts || []).map((s) => `<script type="module" src="${s}"></script>`).joi
 <footer class="ftr"><div class="in">
 <a class="ftr-brand" href="/" aria-label="Panel home"><img src="${markSrc(home)}" alt="" width="22" height="22">panel</a>
 <a class="tl" href="https://tenthlook.com" aria-label="A Tenthlook product: tenthlook.com">A product of <img src="/brand/tenthlook-dark.svg" alt="tenthlook." width="80" height="14"></a>
-<nav class="ftr-links" aria-label="Footer"><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="https://github.com/tenthlook/panel-firewall">GitHub</a><a href="mailto:narensara@usepanel.dev">narensara@usepanel.dev</a></nav>
+<nav class="ftr-links" aria-label="Footer"><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://github.com/tenthlook/panel-firewall">GitHub</a><a href="mailto:narensara@usepanel.dev">narensara@usepanel.dev</a></nav>
 <span class="ftr-c">&copy; 2026 Panel</span>
 </div></footer>
 </body></html>`;
