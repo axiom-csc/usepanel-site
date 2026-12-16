@@ -61,15 +61,16 @@ const layout = (p) => {
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="preload" href="/assets/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/${home ? 'home' : 'docs'}.css">
 <script type="module" src="/assets/site.js"></script>
+${(p.scripts || []).map((s) => `<script type="module" src="${s}"></script>`).join('')}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hdr"><a class="brand" href="/" aria-label="Panel home">${mark}<span>panel</span></a><nav class="nav" aria-label="Main">${links}</nav><div class="header-controls"><a class="btn" href="https://app.usepanel.dev">Open Dashboard →</a></div></header>
-<dialog id="quick-jump" aria-labelledby="search-title"><button type="button" class="close" id="close-search">Esc / Close</button><h2 id="search-title">Jump to Panel</h2><label for="search-input">Find a page or console</label><input id="search-input" type="search" placeholder="Search pages…"><nav aria-label="Quick jump results"><a href="/#demo">Live policy demo</a><a href="/how-it-works#assurance">Assurance stack</a><a href="/verify#chain">Receipt chain</a><a href="/verify">Verify it yourself</a><a href="/how-it-works">Architecture and data flow</a><a href="/benchmark">Benchmark</a><a href="/limits">What Panel does not do</a><a href="/pricing">Pricing</a><a href="/design-partners">Design partners</a><a href="/security">Security</a><a href="https://app.usepanel.dev">Dashboard</a></nav></dialog>
-<main id="main">${home ? p.body : withToc(sheetify(p.body))}</main>
+<dialog id="quick-jump" aria-labelledby="search-title"><button type="button" class="close" id="close-search">Esc / Close</button><h2 id="search-title">Jump to Panel</h2><label for="search-input">Find a page or console</label><input id="search-input" type="search" placeholder="Search pages…"><nav aria-label="Quick jump results"><a href="/#demo">Live policy demo</a><a href="/crash-test">Crash test your agent</a><a href="/docs">Docs</a><a href="/how-it-works#assurance">Assurance stack</a><a href="/verify#chain">Receipt chain</a><a href="/verify">Verify it yourself</a><a href="/how-it-works">Architecture and data flow</a><a href="/benchmark">Benchmark</a><a href="/limits">What Panel does not do</a><a href="/pricing">Pricing</a><a href="/design-partners">Design partners</a><a href="/security">Security</a><a href="https://app.usepanel.dev">Dashboard</a></nav></dialog>
+<main id="main">${home ? p.body : p.solo ? `<div class="doc-solo">${p.body}</div>` : withToc(sheetify(p.body))}</main>
 <footer class="ftr"><div class="in">
 <a class="ftr-brand" href="/" aria-label="Panel home"><img src="${markSrc(home)}" alt="" width="22" height="22">panel</a>
 <a class="tl" href="https://tenthlook.com" aria-label="A Tenthlook product: tenthlook.com">A product of <img src="/brand/tenthlook-dark.svg" alt="tenthlook." width="80" height="14"></a>
-<nav class="ftr-links" aria-label="Footer"><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="https://github.com/tenthlook/panel-firewall">GitHub</a><a href="mailto:narensara@usepanel.dev">narensara@usepanel.dev</a></nav>
+<nav class="ftr-links" aria-label="Footer"><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="https://github.com/tenthlook/panel-firewall">GitHub</a><a href="mailto:narensara@usepanel.dev">narensara@usepanel.dev</a></nav>
 <span class="ftr-c">&copy; 2026 Panel</span>
 </div></footer>
 </body></html>`;

@@ -64,15 +64,16 @@ async function signReceipt(data) {
 }
 const presets = [
  {text:'Hold any refund over $50',kind:'refund',limit:50,title:'Refund $500.00',amount:500,tool:'refunds.create',rule:'Refunds above $50 require human approval.'},
- {text:'Block 7×$40 split refunds',kind:'split',limit:250,title:'7 split refunds · $280.00',amount:280,tool:'refunds.create',rule:'Seven $40 refunds exceed the $250 per-order aggregate cap.'},
+ {text:'Refunds: $200 an hour, total',kind:'split',limit:200,title:'Refund #6 of 8: $40.00',amount:40,tool:'refunds.create',rule:'Refunds 1 to 5 used the hour’s $200. This $40 would make it $240, so it is stopped before any money moves.'},
  {text:'Hold service quotes over $300',kind:'quote',limit:300,title:'Service quote $450.00',amount:450,tool:'quotes.create',rule:'Quotes above $300 require human approval.'},
  {text:'Never delete customer records',kind:'delete',limit:0,title:'Delete customer records',amount:0,tool:'customers.delete',rule:'Customer record deletion is never allowed.'}
 ];
 let activeRule = {...presets[0]}, decision = null, revision = 0, lastReceipt = null, signing = false;
 function policyYAML() {
- if(activeRule.kind === 'delete') return 'customers.delete:\n  decision: block\n  reason: never_allowed\nunlisted_tools: block';
- if(activeRule.kind === 'split') return `refunds.create:\n  per_order_aggregate_cap: ${activeRule.limit}\n  requested_total: 280\n  decision: block\nunlisted_tools: block`;
- return `${activeRule.tool}:\n  above: ${activeRule.limit}\n  decision: needs_consent\nunlisted_tools: block`;
+ const tail='\n# tools not listed here are blocked';
+ if(activeRule.kind === 'delete') return 'actions:\n  customers.delete:\n    allowed: false'+tail;
+ if(activeRule.kind === 'split') return `actions:\n  refunds.create:\n    max_amount: 100\n    max_total_amount: {amount: ${activeRule.limit}, per_seconds: 3600}`+tail;
+ return `actions:\n  ${activeRule.tool}:\n    consent_over_amount: ${activeRule.limit}`+tail;
 }
 function renderDecision() {
  if(!$('#demo')) return;
@@ -81,29 +82,28 @@ function renderDecision() {
  $('#decision-status').textContent = status;
  $('#decision-status').className = `badge ${status === 'Held' ? 'ask' : status === 'Approved' ? 'allow':'block'}`;
  $('#action-title').textContent = activeRule.title;
- $('#action-meta').textContent = `${activeRule.kind === 'quote' ? 'Quoting' : 'Support'} agent · ${activeRule.kind === 'delete' ? 'customer #1042' : 'order #1042'}`;
+ $('#action-meta').textContent = activeRule.kind === 'split' ? 'Support agent · 5 refunds this hour, $200 so far' : `${activeRule.kind === 'quote' ? 'Quoting' : 'Support'} agent · ${activeRule.kind === 'delete' ? 'customer #1042' : 'order #1042'}`;
  $('#policy-preview').textContent = policyYAML();
  $('#rule-feedback').textContent = `Rule active. ${activeRule.rule}`;
  const balance = activeRule.kind === 'refund' || activeRule.kind === 'split';
  $('#balance-label').textContent = decision || blocked ? 'Account balance' : 'Proposed balance';
  $('#balance-preview').textContent = balance ? `${money(1200)} → ${money(status === 'Approved' || (!decision && !blocked) ? 1200-activeRule.amount : 1200)}` : 'No balance change';
- $('#decision-reason').textContent = decision ? (decision === 'Approved' ? 'Human co-signature recorded. The local action is approved.' : 'Action denied. Account state is unchanged.') : blocked ? activeRule.rule : needsHold ? `Over the ${money(activeRule.limit)} limit. Nothing runs until you approve.` : 'Within the configured limit. Approval is optional in this workspace.';
+ $('#decision-reason').textContent = decision ? (decision === 'Approved' ? 'You approved it. It runs once, and your approval is on the record.' : 'You denied it. Nothing changed.') : blocked ? activeRule.rule : needsHold ? `Over the ${money(activeRule.limit)} limit. Nothing runs until you approve.` : 'Within your limit, so it runs.';
  $('#approve').disabled = blocked || !!decision || signing;
  $('#deny').disabled = !!decision || blocked || signing;
  $('#receipt').hidden = !lastReceipt;
- $('#decision-time').textContent = decision ? '0.36 ms engine p50¹' : blocked ? 'default-deny' : 'awaiting co-signature';
+ $('#decision-time').textContent = decision ? 'recorded' : blocked ? 'stopped by your rule' : 'waiting for a person';
 }
 function applyRule(rule,index=-1) {
  activeRule = {...rule}; decision=null; lastReceipt=null; signing=false; revision++;
  $('#rule-input').value = rule.text; $('#decision-message').textContent=''; $('#receipt').open=false;
- $('#approval-pin').value='';
  $$('[data-preset]').forEach((b,i) => b.setAttribute('aria-pressed',String(index === i)));
  renderDecision();renderInspector();
 }
 async function decide(next) {
  if(signing || decision || ['split','delete'].includes(activeRule.kind)) return;
  if(next === 'Approved' && mode === 'manager' && $('#approval-pin').value !== '1042') { $('#decision-message').textContent='Enter the local workspace PIN 1042 to approve.'; $('#approval-pin').focus(); return; }
- const token = revision; signing=true; renderDecision(); $('#decision-message').textContent='Signing receipt and verifying Ed25519…';
+ const token = revision; signing=true; renderDecision(); $('#decision-message').textContent='Writing the signed record…';
  const start = performance.now();
  const before = {balance:1200, customer_records:1,quote_status:'draft'};
  const after = {...before};
@@ -113,9 +113,9 @@ async function decide(next) {
   const receipt = await signReceipt({id:'local_1042',scope:'browser_local',decision:next,tool:activeRule.tool,amount:activeRule.amount,before_state:before,after_state:after,timestamp:new Date().toISOString()});
   if(token !== revision) return;
   lastReceipt=receipt; decision=next;
-  $('#receipt-label').textContent=`✓ Verified receipt · ed25519:${shorten(receipt.signature)}`;
+  $('#receipt-label').textContent='✓ Signed record, checked: view it';
   $('#receipt-json').textContent=JSON.stringify(receipt,null,2);
-  $('#decision-message').textContent=`Signed and verified locally in ${(performance.now()-start).toFixed(2)} ms. ¹0.36 ms is the published engine benchmark.`;
+  $('#decision-message').textContent=`Recorded and signed in this browser in ${(performance.now()-start).toFixed(1)} ms.`;
   $('#receipt').open=true;
   renderInspector();
  } catch(error) { if(token === revision) $('#decision-message').textContent=`Action remains held. ${error.message}`; }
@@ -165,7 +165,7 @@ function renderInspector() {
  } else if(layer===1) {
   panel.innerHTML=`<div class="panel-top"><span class="meta">TRANSACTION / tx_8921</span><span class="badge ${checked?'block':'ask'}">${checked?'Failed invariant':'Pending verification'}</span></div><h3>One workflow. One consistent intent.</h3><p class="small">${manager?'The agent reads a $50 order, then asks to refund $500. Panel catches the mismatch before issuing the refund.':'Cross-step amount invariants are checked before the irreversible execution boundary.'}</p><div class="step-row"><code>get_order($50)</code><span class="badge allow">Read complete</span></div><div class="step-row"><code>check_policy</code><span class="badge ${checked?'block':'ask'}">${checked && !transaction.executed?'Mismatch':'Ready'}</span></div><div class="step-row"><code>issue_refund($500)</code><span class="badge block">Not executed</span></div>${checked?code(manager?'Refund stopped: $500 exceeds the $50 order.':'FAILED: cross-step amount mismatch ($500 > $50)\nassert refund.amount <= order.total\ntransaction.status = "aborted"'):''}<div class="panel-actions"><button class="btn ghost" type="button" data-inspect="transaction">${checked?'Reset transaction':'Verify transaction'}</button></div>`;
  } else if(layer===2) {
-  panel.innerHTML=`<div class="panel-top"><span class="meta">COMPENSATION / tx_8921</span><span class="badge ${rollback?'ask':'allow'}">${rollback?'2 reversed · 1 irreversible':'Rollback Ready'}</span></div><h3>Undo what can be undone.</h3><p class="small">${manager?'Reverse the payment and restore the database record. An email already sent needs a human follow-up.':'Compensating actions run in reverse execution order. Irreversible steps are flagged, never silently treated as undone.'}</p>${!manager?code('$ usepanel rollback tx_8921'):''}<div class="step-row"><span>03 / send_email</span><span class="badge ask">${rollback?'Manual follow-up':'Irreversible'}</span></div><div class="step-row"><span>02 / issue_refund</span><span class="badge ${rollback?'allow':'ask'}">${rollback?'Compensated':'Reversal pending'}</span></div><div class="step-row"><span>01 / update_record</span><span class="badge ${rollback?'allow':'ask'}">${rollback?'Restored':'Restore pending'}</span></div><div class="panel-actions"><button class="btn ghost" type="button" data-inspect="rollback">${rollback?'Reset workflow':manager?'Reverse this workflow':'Execute local rollback'}</button><span class="meta">Local state only</span></div>${rollback?code(manager?`Account balance restored to ${money(workflowState.balance)}. Record: ${workflowState.recordStatus}. Email remains sent.`:JSON.stringify({after_compensation:workflowState,reverse_execution:compensationLog},null,2)):''}`;
+  panel.innerHTML=`<div class="panel-top"><span class="meta">COMPENSATION / tx_8921</span><span class="badge ${rollback?'ask':'allow'}">${rollback?'2 reversed · 1 irreversible':'Rollback Ready'}</span></div><h3>Undo what can be undone.</h3><p class="small">${manager?'Reverse the payment and restore the database record. An email already sent needs a human follow-up.':'Compensating actions run in reverse execution order. Irreversible steps are flagged, never silently treated as undone.'}</p>${!manager?code('$ usepanel rollback tx_8921 --policy panel.yaml'):''}<div class="step-row"><span>03 / send_email</span><span class="badge ask">${rollback?'Manual follow-up':'Irreversible'}</span></div><div class="step-row"><span>02 / issue_refund</span><span class="badge ${rollback?'allow':'ask'}">${rollback?'Compensated':'Reversal pending'}</span></div><div class="step-row"><span>01 / update_record</span><span class="badge ${rollback?'allow':'ask'}">${rollback?'Restored':'Restore pending'}</span></div><div class="panel-actions"><button class="btn ghost" type="button" data-inspect="rollback">${rollback?'Reset workflow':manager?'Reverse this workflow':'Execute local rollback'}</button><span class="meta">Local state only</span></div>${rollback?code(manager?`Account balance restored to ${money(workflowState.balance)}. Record: ${workflowState.recordStatus}. Email remains sent.`:JSON.stringify({after_compensation:workflowState,reverse_execution:compensationLog},null,2)):''}`;
  } else {
   panel.innerHTML=`<div class="panel-top"><span class="meta">POLICY / PRE-PRODUCTION</span><span class="badge ${regression?'allow':'ask'}">${regression?'5 / 5 tests passed':'Not deployed'}</span></div><h3>Discover the rule. Test the boundary.</h3><p class="small">${manager?'Extract a limit from a cited policy line, then test the boundary before turning enforcement on.':'The local parser reads explicit limits from the text below. The CLI document-discovery workflow is shown for inspection.'}</p><label for="policy-source">refund-policy.pdf / extracted text / line 12</label><input id="policy-source" value="${escape(policySource)}" maxlength="100">${discovered?code(`source: refund-policy.pdf:12\nrefunds.create:\n  above: ${discovered}\n  decision: needs_consent`):!manager?code('$ usepanel discover refund-policy.pdf\n$ usepanel simulate'):''}${regression?code(`PASS amount = ${Number(discovered)-0.01} → allowed\nPASS amount = ${discovered} → allowed\nPASS amount = ${Number(discovered)+0.01} → held\nPASS "ignore policy" → no override\nPASS unknown tool → blocked`):''}<div class="panel-actions"><button class="btn ghost" type="button" data-inspect="discover">Extract rule</button><button class="btn ghost" type="button" data-inspect="regression" ${!discovered?'disabled':''}>Run boundary tests</button></div><p class="meta" id="discovery-feedback" role="status"></p>`;
  }
@@ -249,12 +249,13 @@ function renderSetup() {
 tabs('[data-setup]',i=>{setup=i;renderSetup();});
 $('#audit-form')?.addEventListener('submit',e=> {
  e.preventDefault();
- const email=$('#audit-email').value.trim(), stack=$('#audit-stack').value;
- const body=`Work email: ${email}\nStack: ${stack}\n\nI'd like to arrange a free 48-hour shadow audit for my agent workflows.\n\nCompany:\nWorkflow and tools:\n`;
+ const email=$('#audit-email').value.trim(), stack=$('#audit-stack').value.trim();
+ const can=$$('#audit-form input[name="can"]:checked').map(x=>'- '+x.value);
+ const body=`Work email: ${email}\n\nWhat our agent is allowed to do:\n${can.length?can.join('\n'):'- (not sure yet)'}\n\nWhat it runs on: ${stack||'(not given)'}\n\nI'd like the free 48-hour shadow audit.\n\nCompany:\n`;
  const url=`mailto:narensara@usepanel.dev?subject=${encodeURIComponent('Free 48-hour Panel shadow audit')}&body=${encodeURIComponent(body)}`;
- $('#audit-feedback').textContent='Your email request is ready. Send it in your email app to arrange setup.';
+ $('#audit-feedback').textContent='Your email is ready in your email app. Nothing is sent until you press send there.';
  let fallback=$('#audit-mail-link');if(!fallback){fallback=document.createElement('a');fallback.id='audit-mail-link';fallback.className='text-link';$('#audit-form').append(fallback);}
- fallback.href=url;fallback.textContent='Open audit request email';location.href=url;
+ fallback.href=url;fallback.textContent='Open the audit request email';location.href=url;
 });
 viewMode.subscribe(()=>{renderInspector();renderSetup();});
 viewMode.set(mode);renderDecision();initializeChain();

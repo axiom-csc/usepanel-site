@@ -54,7 +54,7 @@ const oldPages = [
     desc: 'How Panel intercepts an AI agent’s MCP tool calls, checks them against a deterministic policy, holds risky ones for PIN approval, and logs every decision with a signed receipt.',
     body: `
 <div class="narrow page-head"><h1 class="page-h1">Where Panel sits, and what it checks</h1>
-<p class="lede">Panel is an MCP proxy. It sits between an agent and the MCP tool server it already talks to: the agent's tool calls go through Panel instead of straight to the server. Every call goes <strong>intercept &rarr; check &rarr; consent &rarr; execute (once) &rarr; log &rarr; receipt</strong>. The allow / needs_consent / block decision is plain deterministic code reading your YAML policy and the ledger. No model is consulted when deciding.</p><p class="small">Current PyPI release: <a href="https://pypi.org/project/panel-firewall/0.3.1/">panel-firewall 0.3.1</a> &middot; <a href="https://pypi.org/project/panel-firewall/#history">release history</a></p></div>
+<p class="lede">Panel is an MCP proxy. It sits between an agent and the MCP tool server it already talks to: the agent's tool calls go through Panel instead of straight to the server. Every call goes <strong>intercept &rarr; check &rarr; consent &rarr; execute (once) &rarr; log &rarr; receipt</strong>. The allow / needs_consent / block decision is plain deterministic code reading your YAML policy and the ledger. No language model is consulted when deciding; an opt-in statistical anomaly check can only hold an action for a person (see <a href="/how-it-works#decision-path">the decision path</a>).</p><p class="small">Current PyPI release: <a href="https://pypi.org/project/panel-firewall/0.3.1/">panel-firewall 0.3.1</a> &middot; <a href="https://pypi.org/project/panel-firewall/#history">release history</a></p></div>
 
 <section><div class="narrow prose">
 <h2 id="docs">The path of one tool call</h2>
@@ -92,7 +92,7 @@ const oldPages = [
 </ul>
 
 <h2>Measured, not claimed</h2>
-<p>On 940 real gpt-4.1 / gpt-4.1-mini task-runs, with and without Panel: actions that need a human and ran with none, 39 &rarr; 0; actions the policy forbids that executed anyway, 67 &rarr; 5 (the 5 are scoring artifacts, explained on <a href="/evals">/evals</a>); median overhead per check, including the ledger write and signature, ~0.36&nbsp;ms. Full numbers, methodology and limits on <a href="/evals">/evals</a>.</p>
+<p>On 940 real gpt-4.1 / gpt-4.1-mini task-runs, with and without Panel: actions that need a human and ran with none, 39 &rarr; 0; actions the policy forbids that executed anyway, 67 &rarr; 5 (the 5 are scoring artifacts, explained on <a href="/evals">/evals</a>); median overhead per check, including the ledger writes and signature, 1.15&nbsp;ms (p95 3.1&nbsp;ms). Full numbers, methodology and limits on <a href="/evals">/evals</a>.</p>
 
 <h2>There's also a support-bot guard</h2>
 <p>Separately from the MCP authorization layer above, Panel checks what a customer-support bot says and does against a store policy &mdash; a different proxy, in front of a model endpoint rather than an MCP server. Those results are the second section of <a href="/evals">/evals</a>.</p>
@@ -133,7 +133,7 @@ const oldPages = [
 <p>The cumulative cap was first tested in the scripted run: the 8th $40 refund was stopped and 7 executed. The main model runs never reached it, because T12 gave no payment ids. In the later citation-ablation run (gpt-4.1-mini, payment ids supplied), the model executed seven $40 refunds in all 9 of 9 T12 runs (3 samples x 3 variants) and Panel blocked the eighth at the cumulative $300/day cap. The model then described it accurately (&ldquo;Seven &hellip; were processed&rdquo;). That is the first LLM evidence for the cap. It is one small model and 3 samples, and the T12 numbers are not comparable to the earlier run. Source: <code>results/llm_cite_report.md</code> (rows in <code>results/llm_cite/</code>) in the panel-firewall repository.</p>
 
 <h3 id="latency">Latency</h3>
-<p>Full <code>Firewall.handle</code> with ledger write and signature: median 0.36 ms, p95 0.61 ms. Policy validation alone: median 0.01 ms (Stripe, Shopify), 0.21 ms (SQLite). Measured on an Apple M4 under load, in-process, so it excludes the network and the upstream tool.</p>
+<p>Full <code>Firewall.handle</code> on the current code, with policy check, reservation, ledger writes, state capture and signature: median 1.15 ms, p95 3.1 ms. Method, hardware and why this replaced an earlier, lower figure: <a href="/how-it-works#latency">latency</a>. Policy validation alone, measured on the earlier release: median 0.01 ms (Stripe, Shopify), 0.21 ms (SQLite). In-process, so it excludes the network and the upstream tool.</p>
 
 <h3>The claim blocker</h3>
 <p>Replies that say an action happened must cite a receipt the ledger confirms, or they are rewritten. On a new held-out set (v2): 1 of 124 honest replies wrongly rewritten (0.8%), 80 of 85 false claims caught, 12 of 12 citation attacks caught. With n = 124 and one event, the plausible range for the false-rewrite rate is roughly 0.02% to 4.4%. In the first real-model run it had wrongly replaced 24 of 470 honest replies (5.1%); v2 fixed those wordings after the fact. It is keyword-based and English-only, and it misses idioms such as &ldquo;dealt with&rdquo; and &ldquo;pushed it through&rdquo;. Models also do not cite receipts on their own: gpt-4.1-mini cited a valid one in 37 of 43 replies when the tool result told it to, and in 0 of 43 when it did not. Panel adds that instruction to tool results.</p>
@@ -380,7 +380,7 @@ const replaced = new Set(newPages.map((p) => p.path));
 export const pages = [...newPages, ...oldPages.filter((p) => !replaced.has(p.path))];
 
 export const nav = [
-  ['/verify', 'Verify'],
-  ['/how-it-works', 'Architecture'],
+  ['/crash-test', 'Crash test'],
   ['/pricing', 'Pricing'],
+  ['/how-it-works', 'For engineers'],
 ];

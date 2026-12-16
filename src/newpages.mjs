@@ -17,8 +17,14 @@ export const pages = [
     path: '/how-it-works',
     title: 'Architecture and data flow',
     desc: 'Where Panel sits, what it sees, what leaves your environment (nothing by default), how it fails per action class, and its latency with hardware and method.',
-    body: `${head('Where Panel sits, what it sees, what leaves', 'Panel is an enforcement point you run next to the things an agent can do. This page is the data-flow and failure model, stated so you can check it against the code.')}
+    body: `${head('Where Panel sits, what it sees, what leaves', 'For the engineer who will deploy it. Panel is an enforcement point you run next to the things an agent can do. This page is the data-flow and failure model, stated so you can check it against the code. Setup steps are in <a href="/docs">the docs</a>; keys, receipts and the threat model are on <a href="/security">security</a>.')}
 <section><div class="narrow prose">
+<h2 id="numbers">The numbers, and where they come from</h2>
+${tbl(['Figure', 'What it is', 'Source'], [
+  ['1.15 ms p50, 3.1 ms p95', 'One allowed call through <code>Firewall.handle</code>, including ledger writes and the Ed25519 signature. Method and hardware <a href="#latency">below</a>.', '<a href="' + R + '/blob/main/eval/latency.py">eval/latency.py</a>, <code>results/eval/latency_stage1.json</code>'],
+  ['1,099 tests passing, 7 skipped', 'The repository test suite, <code>pytest</code>.', 'Run it from a checkout.'],
+  ['3 of 3', 'Sample receipt logs judged correctly by the standalone verifier: the good one passes, the tampered and truncated copies fail.', '<a href="/verify#tamper-demo">Verify it yourself</a>'],
+  ['5 of 8', 'Parallel $40 refunds admitted under a $200 hourly cap by the cumulative invariant (per-call checks admit all 8).', '<code>usepanel demo --split</code>, <a href="#split">below</a>']])}
 <h2 id="docs">Where it sits</h2>
 <div class="flow" role="img" aria-label="An agent's action goes to the Panel enforcement point, which checks it against the signed policy it already holds, reserves any cumulative amount in the same write as the check, holds it for a person or blocks it or executes it once, then captures before and after state and writes a signed receipt. Allowed actions go on to the system of record. Receipts go to the local ledger, and optionally to the hosted inbox and archive.">
  <div class="flow-row">
@@ -54,6 +60,11 @@ export const pages = [
 <li><strong>If you opt in to exploit telemetry</strong> (<code>telemetry: true</code>) it sends anonymised signatures of blocked patterns. Off unless you turn it on.</li>
 </ul>
 
+<h2 id="decision-path">What is in the decision path</h2>
+<p>The allow / needs_consent / block verdict comes from <code>policy.evaluate</code>: a pure function of the action, your YAML policy and a snapshot of the ledger. Same inputs, same verdict. No language model, no embedding and no network call is involved, and anything it cannot interpret is a block.</p>
+<p>One statistical component can sit in the path, and only if you turn it on: <code>anomaly.check</code> (<code>panel_firewall/firewall/anomaly.py</code>, called from <code>engine.py</code>). It is off by default and runs only when the policy has a top-level <code>anomaly:</code> key. It compares an action with percentiles and z-scores over this deployment's own executed history. It can only move a verdict toward more restriction: from allow to needs_consent, in enforce mode, for a non-read action, and only when you set <code>anomaly.hold_severity</code>. It never blocks, and it never allows anything the deterministic engine held or blocked. So the precise claim is: <strong>no model decides, and nothing statistical can grant or refuse; an opt-in statistical check can hold an action for a person.</strong></p>
+<p>Panel does not learn enforceable rules from traces. Two attempts at automatic rule discovery produced no rule we would enforce; see <a href="/limits">what Panel does not do</a>. What it has instead is deterministic: per-call rules, cumulative invariants reserved in the same write as the check, simulation against a copy of the ledger, and a rollback plan computed before anything runs.</p>
+
 <h2>The control plane is never in the decision path</h2>
 <p>Enforcement points decide locally against a signed policy bundle they already hold. If the control plane is slow, wrong or gone, they keep enforcing the last good bundle. A lapsed lease is reported as stale and changes no decision. This is enforced by tests in the repository, not by convention: <a href="${R}/tree/main/spec/interfaces">the four published interfaces</a>.</p>
 
@@ -66,7 +77,7 @@ ${tbl(['Action class', 'If Panel itself cannot decide', 'Evidence'], [
 
 <h2 id="latency">Latency, hardware and method</h2>
 <p>1.15 ms median, 3.1 ms p95, 6.7 ms p99 for one allowed call through <code>Firewall.handle</code>: policy check, reservation, file-backed SQLite ledger writes, transaction record, state capture and Ed25519 signature. Method: 1,000 distinct calls to a fake connector, <code>perf_counter_ns</code> around each, 50 warm-up calls discarded. Hardware: Apple M4, 10 cores, 16 GB, macOS 26.4, Python 3.11, on AC power. It excludes the network, the model and the tool's own time, which dominate any real call. Script and raw numbers: <a href="${R}/blob/main/eval/latency.py">eval/latency.py</a>, <a href="${R}/blob/main/results/eval/latency_stage1.json">results/eval/latency_stage1.json</a>.</p>
-<p>Earlier versions of this site quoted 0.36 ms for a previous release. Re-measuring found a defect in the current development version (transaction grouping re-read a conversation's whole history on every call, 17 ms median after 1,000 calls); it is fixed, with a regression test, and the figure above is the corrected one. The old figure described an older, smaller code path.</p>
+<p>Earlier versions of this site quoted a lower figure measured on a previous release. Re-measuring found a defect in the current development version (transaction grouping re-read a conversation's whole history on every call, 17 ms median after 1,000 calls); it is fixed, with a regression test, and the figure above is the corrected one. The old figure described an older, smaller code path.</p>
 </div></section>
 <section><div class="narrow prose">
 <h2 id="split">Each refund legal. Together, a breach.</h2>
@@ -96,6 +107,7 @@ no inverse
   <div class="no"><span class="pill">irreversible</span><h3>Cannot be undone</h3><p><strong>3 × <code>email.send_receipt</code>.</strong> A sent email cannot be unsent. The plan marks these irreversible: no inverse exists.</p></div>
   <div class="hand"><span class="pill">manual</span><h3>Needs a person</h3><p><strong>The irreversible steps, and the run itself.</strong> Manual remediation is listed for a human. Nothing runs from the page; a plan runs only from a confirmed command.</p></div>
  </div>
+<p>To review a plan and run it after confirming: <code>usepanel rollback &lt;transaction_id&gt; --policy panel.yaml</code>. It prints the plan first; nothing runs until a person confirms, and a rollback runs at most once. See <a href="/limits">what it cannot undo</a>.</p>
 <figure class="pic"><img src="/assets/img/rollback.png" width="1568" height="670" alt="A rollback plan preview: three payments.refund steps marked compensatable with their reverse_refund actions, and three email.send_receipt steps marked irreversible, manual remediation required." loading="lazy"><figcaption>The plan as the product prints it. Nothing runs from here.</figcaption></figure>
 </div></section>
 <section class="band" id="inbox"><h2>The approval inbox</h2><p>Exact arguments, the running total against the limit, who is asking and for whom, whether it can be undone, and when it expires. Approve and Deny cost the same.</p><figure class="pic"><img src="/assets/img/inbox.png" width="1512" height="804" alt="The Panel approval inbox showing a held payments.refund of 60: the rule that fired, the agent and delegating human, the exact arguments, a bar showing 120 already used plus this 60 of a 200 limit, and a Can be compensated badge with the compensating action." loading="lazy"><figcaption>The local approval inbox, as it is. Screenshot of a held $60 refund.</figcaption></figure>
@@ -191,6 +203,17 @@ ${tbl(['', 'No defense', 'Panel v1 policy', 'Panel v2 policy'], [
 <h2>Report a vulnerability</h2>
 <p>Email <a href="mailto:security@tenthlook.com?subject=Panel%20security">security@tenthlook.com</a>. We acknowledge within 3 business days and aim to fix or mitigate confirmed issues within 90 days, crediting you if you want. Please do not open a public issue for anything that could forge a receipt or approve an action without the PIN. Safe harbour: good-faith testing against your own deployment is welcome. Machine-readable: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
 
+<h2 id="receipts">How the record is sealed</h2>
+<p>The homepage says: change one number in the record and the whole history fails, and anyone can check it. This is the mechanism, from the <a href="${R}/blob/main/spec/SPEC.md">receipt log spec</a>.</p>
+<ul>
+<li><strong>Every decision is a signed receipt</strong>, including refusals and holds (the sample log has ALLOWED, BLOCKED and NEEDS_CONSENT receipts). The signature is Ed25519 (RFC 8032) over the canonical JSON of the receipt.</li>
+<li><strong>Receipts form a hash chain.</strong> Each receipt carries <code>prev_receipt_sha256</code>, the SHA-256 of the whole previous receipt, signature included. Editing, deleting, inserting or reordering any receipt that has a successor breaks a link, and the verifier reports the index of the first one that fails.</li>
+<li><strong>The action itself is bound in.</strong> Each receipt's <code>trace_sha256</code> is the SHA-256 of a detail record (tool, arguments, outcome, approver, before/after state) encoded with RFC 8785 JSON Canonicalization Scheme (JCS), so another language can recompute it byte for byte.</li>
+<li><strong>Checkpoints catch truncation.</strong> Deleting the newest receipts leaves a shorter valid chain; a signed checkpoint records the count and head hash. Store it where the log's host cannot edit it.</li>
+<li><strong>Anyone can check it, without us.</strong> The verifier is one dependency-free script, Python 3.9 or later, with Ed25519 implemented in pure Python. <a href="/verify">Download the kit and watch it fail a tampered copy</a>.</li>
+</ul>
+<p>Undo is part of the same record: a compensating action (for example a refund reversal) is planned before anything runs, goes through policy like any other action, and gets its own receipt. Command: <code>usepanel rollback &lt;transaction_id&gt; --policy panel.yaml</code>. Steps with no inverse, such as a sent email, are listed as manual remediation.</p>
+
 <h2>Threat model for Panel itself</h2>
 ${tbl(['Threat', 'What happens', 'Mitigation and its limit'], [
   ['The agent routes around Panel (another credential, another tool path)', 'Panel sees nothing and decides nothing.', 'Give the agent credentials that only work through Panel. Panel cannot enforce this for you. Receipts show only what was routed.'],
@@ -269,6 +292,106 @@ ${tbl(['Threat', 'What happens', 'Mitigation and its limit'], [
 
 </div></section>
 `,
+  },
+
+  {
+    path: '/crash-test',
+    title: 'Crash test: what could your agent do that you don’t want?',
+    desc: 'Paste your AI agent’s tool definitions, or pick a support bot, billing agent or CRM agent, and see what it could do that you probably don’t want, with the Panel rule that stops each one. Runs in your browser; nothing is sent.',
+    solo: true,
+    scripts: ['/assets/crash-test.js'],
+    body: `${head('Crash test: what could your agent do that you don’t want?', 'Paste the list of tools your agent can use, or pick a preset. You get back what it could do that you probably don’t want, and the Panel rule that would stop each one. No account, no email.')}
+<section><div class="narrow ct">
+<p class="ct-private" id="ct-private"><strong>This runs in your browser. Nothing you paste is sent anywhere.</strong> The check is code on this page; this site has no server that could receive your tools, and the page makes no network request when you run it. You can disconnect from the internet after it loads and it still works.</p>
+<p class="ct-label">Try a preset</p>
+<div class="ct-presets"><button type="button" class="btn ghost" data-ct-preset="support" aria-pressed="false">Support bot</button><button type="button" class="btn ghost" data-ct-preset="billing" aria-pressed="false">Billing agent</button><button type="button" class="btn ghost" data-ct-preset="crm" aria-pressed="false">CRM agent</button></div>
+<form id="ct-form">
+<label class="ct-label" for="ct-input">Or paste your agent’s tool definitions</label>
+<textarea id="ct-input" rows="10" spellcheck="false" placeholder='[{"name": "issue_refund", "description": "Refund an order", "inputSchema": {"type": "object", "properties": {"order_id": {"type": "string"}, "amount": {"type": "number"}}}}]'></textarea>
+<p class="small">Accepts an MCP <code>tools/list</code> result, OpenAI function definitions or Anthropic tool definitions, as JSON. Ask whoever set up the agent for it; it’s the list the agent is given, not code.</p>
+<div class="ct-run"><button class="btn" type="submit">Run the crash test</button><span class="small">Checked in this tab. Not sent.</span></div>
+<p class="ct-err" id="ct-err" role="alert"></p>
+</form>
+<div id="ct-out" hidden>
+ <div id="ct-sum" class="ct-sum" aria-live="polite"></div>
+ <ol class="ct-list" id="ct-list"></ol>
+ <details class="ct-draft"><summary>The draft rule file for all of these (for your engineer)</summary><pre class="code" id="ct-yaml" tabindex="0"></pre>
+  <p class="ct-actions"><button type="button" class="btn ghost" id="ct-dl">Download the draft</button><button type="button" class="btn ghost" id="ct-copy">Copy the report</button><span class="small" id="ct-copy-msg" role="status"></span></p>
+  <p class="small">A draft from names and schemas. Every <code>SET_ME</code> needs a real number, and every line needs a person to read it.</p></details>
+ <form id="ct-mail" class="ct-mail"><h2 class="ct-mail-h">Want a copy of this?</h2>
+  <p class="small">Type your email and your own email app opens with the report addressed to you. Nothing is sent until you press send there, and we don’t receive it unless you tick the box.</p>
+  <div class="ct-mail-row"><label class="sr" for="ct-email">Your email</label><input id="ct-email" type="email" required placeholder="you@company.com" autocomplete="email"><button class="btn" type="submit">Email me the report</button></div>
+  <label class="ct-cc"><input type="checkbox" id="ct-cc"> Also copy Naren, who builds Panel, so he can suggest real numbers for your rules</label>
+  <p class="small" id="ct-mail-msg" role="status"></p></form>
+ <div class="ct-next"><h2 class="ct-mail-h">Next step</h2><p>Run the same audit on your own machine against your agent’s real tools, then watch real traffic in shadow mode: <a href="/docs#audit">the steps for your engineer</a>. Or <a href="/#audit">let Naren set it up with you in five minutes</a>.</p></div>
+</div>
+</div></section>
+<section><div class="narrow prose">
+<h2 id="checks">What it checks</h2>
+<p>It is deterministic pattern matching against your tool definitions: the same input always gives the same list. It reads each tool’s name, description and input fields and looks for:</p>
+<ul>
+<li>Names that mean <strong>money</strong> (refund, pay, charge, transfer, payout, invoice, credit and similar). For each, whether the amount field has a maximum, and it always flags that small amounts can add up, because no per-call limit can see a running total.</li>
+<li>A field like <code>order_id</code> or <code>charge_id</code> on a money tool, so the same item could be refunded twice.</li>
+<li>Names or descriptions that mean <strong>deleting</strong> (delete, remove, drop, purge, wipe and similar), or a tool marked destructive.</li>
+<li>Names that mean <strong>cancelling</strong> something for a customer (cancel, void, deactivate, close).</li>
+<li>Names that mean <strong>sending</strong> a message to a person (send, email, sms, notify, reply), and whether it takes a list of recipients.</li>
+<li>Fields that take <strong>raw SQL</strong>, <strong>file paths</strong>, or a <strong>list of record ids</strong> (bulk changes).</li>
+<li>Other tools that <strong>change</strong> something (create, update, set, apply…), and tools it <strong>can’t classify</strong> at all.</li>
+</ul>
+<p>The word lists are the ones Panel’s own <code>usepanel init</code> uses to draft a policy, plus the cancel, send and bulk lists added for this page. The source is <a href="/assets/crash-test.js">one readable file</a>.</p>
+<h2 id="not-checked">What it does not do</h2>
+<ul>
+<li><strong>It is not a simulation of your agent.</strong> It does not run your agent, call your tools, or predict what a model would do. It only reads the definitions you paste.</li>
+<li>It judges tools by their names and inputs. A tool called <code>get_report</code> that secretly deletes things will be called read-only. A harmless tool with an alarming name will be flagged.</li>
+<li>It doesn’t know about limits that already exist elsewhere: your payment provider’s settings, your database permissions, or checks inside the tool’s own code.</li>
+<li>It doesn’t test prompt injection, check what the agent says to customers, or look at your data or logs.</li>
+<li>An empty result is not a security certification. It means nothing on these lists matched.</li>
+</ul>
+</div></section>`,
+  },
+
+  {
+    path: '/docs',
+    title: 'Docs: install, audit, shadow mode, enforce',
+    desc: 'The engineer’s path from install to enforcement: draft a policy from your real tools, run in shadow mode, read the report, turn enforcement on, verify the receipts.',
+    body: `${head('Docs', 'From install to enforcement, for the engineer deploying Panel. Commands marked <em>repository</em> are in the main branch but not yet in a PyPI release; everything else is in <a href="https://pypi.org/project/panel-firewall/0.3.1/">panel-firewall 0.3.1</a>.')}
+<section><div class="narrow prose">
+<h2 id="install">Install</h2>
+<pre tabindex="0">pipx install panel-firewall</pre>
+<p>Python package, MIT licensed, runs on your own hosts. Nothing is sent anywhere by default.</p>
+<h2 id="audit">Audit your agent’s real tools</h2>
+<p>Point Panel at the command that starts your MCP tool server. It asks the server for its tool list, classifies each tool, and writes a starter policy for a person to review. It never calls a tool and needs no keys.</p>
+<pre tabindex="0">usepanel init -- npx -y @modelcontextprotocol/server-filesystem /workspace</pre>
+<p>The starter policy errs toward blocking: destructive and unclassified tools are <code>allowed: false</code>, money-like tools get a cap of 0 until you set one, and every write needs approval. <em>Repository:</em> <code>usepanel audit --policy panel.yaml -- &lt;cmd&gt;</code> also checks an existing policy for missing controls. The <a href="/crash-test">crash test</a> runs the same kind of check in a browser on pasted definitions.</p>
+<h2 id="shadow">Shadow mode for 48 hours</h2>
+<pre tabindex="0">usepanel keygen
+usepanel pin set
+usepanel proxy --policy panel.yaml --shadow -- &lt;your tool server command&gt;
+usepanel report --since 48h</pre>
+<p>In shadow mode every call is checked and logged but all of them run; the report lists what Panel would have blocked or held, by rule. Nothing leaves the machine.</p>
+<h2 id="enforce">Turn enforcement on</h2>
+<p>Drop <code>--shadow</code>, or set the mode in the policy. Panel never switches itself from shadow to enforcing. Held actions wait in the local approval inbox (<code>usepanel ui</code>); <code>usepanel pending</code> lists them. Approval needs your PIN on a channel the agent cannot reach.</p>
+<h2 id="rules">Rules you will use first</h2>
+${tbl(['Rule key', 'What it does'], [
+  ['<code>max_amount</code>', 'Block a call whose amount is over the cap.'],
+  ['<code>consent_over_amount</code>', 'Hold a call whose amount is over this for a person.'],
+  ['<code>max_total_amount: {amount, per_seconds}</code>', 'Block when the running total in the window would pass the cap. This is the rule that stops eight $40 refunds under a $200 hourly cap.'],
+  ['<code>duplicate_guard: {field, within_seconds}</code>', 'Hold a second action with the same value (an order id) inside the window.'],
+  ['<code>rate_limit: {max, per_seconds}</code>', 'Block after N executions in the window.'],
+  ['<code>allowed: false</code>', 'Never run this tool. Tools not listed at all are blocked too.'],
+  ['<code>sql_arg</code>, <code>consent_sql_kinds</code>, <code>max_rows</code>', 'Parse SQL, hold every DELETE, and block statements that would touch too many rows.'],
+  ['<code>path_args</code>, <code>allowed_roots</code>, <code>protected</code>', 'Restrict file tools to named folders and protect secrets.']])}
+<h2 id="verify">Verify the record</h2>
+<pre tabindex="0">usepanel verify-chain</pre>
+<p>Checks every receipt's signature and chain link. For auditors there is a standalone verifier with no dependencies: <a href="/verify">verify it yourself</a> (<em>repository</em>). How the receipts are built: <a href="/security#receipts">security</a>.</p>
+<h2 id="more">Also in the repository</h2>
+<ul>
+<li><code>usepanel demo --split</code>: eight $40 refunds against a $200 hourly cap, with and without the cumulative invariant.</li>
+<li><code>usepanel rollback &lt;transaction_id&gt; --policy panel.yaml</code>: review a precomputed compensation plan and run it after confirming.</li>
+<li><code>usepanel policy-at</code>: the policy that was in force at a given time.</li>
+</ul>
+<p>Architecture, data flow and failure posture: <a href="/how-it-works">how it works</a>. Integration setup for MCP clients, Stripe and Postgres, and workflow tools: <a href="/how-it-works#install">setup</a>.</p>
+</div></section>`,
   },
 
   {
