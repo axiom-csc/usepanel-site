@@ -134,6 +134,28 @@ $('#rule-form')?.addEventListener('submit', e => {
 $('#approve')?.addEventListener('click', () => decide('Approved'));
 $('#deny')?.addEventListener('click', () => decide('Blocked'));
 $('#reset-decision')?.addEventListener('click', () => applyRule(activeRule,presets.findIndex(p=>p.text===activeRule.text)));
+/* Demo autoplay: plays like a video while it is on screen, pressing the real buttons in turn.
+   The first real click, key or touch inside the demo hands it over to the visitor for good. */
+(() => {
+ const box = $('#demo'); if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const tag = box.querySelector('.console-top .mono'), tagText = tag?.textContent;
+ let stopped = false, visible = false, timer = null, i = 0;
+ const press = (el) => { if (!el || el.disabled) return; el.classList.add('auto-press'); setTimeout(() => el.classList.remove('auto-press'), 450); el.click(); };
+ const steps = [
+  [() => press($('[data-preset="0"]')), 2600],
+  [() => press($('#approve')), 900],
+  [() => { $('#receipt').open = false; }, 2600],
+  [() => press($('[data-preset="1"]')), 3600],
+  [() => press($('[data-preset="3"]')), 3600],
+  [() => press($('[data-preset="2"]')), 2600],
+  [() => press($('#deny')), 3000],
+ ];
+ const tick = () => { if (stopped || !visible) return; const [run, wait] = steps[i]; run(); i = (i + 1) % steps.length; timer = setTimeout(tick, wait); };
+ const stop = (e) => { if (!e.isTrusted || stopped) return; stopped = true; clearTimeout(timer); if (tag) tag.textContent = tagText; };
+ ['pointerdown', 'keydown', 'focusin'].forEach(t => box.addEventListener(t, stop, true));
+ if (tag) tag.textContent = 'playing · click to take over';
+ new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; clearTimeout(timer); if (visible && !stopped) timer = setTimeout(tick, 900); }), { threshold: 0.4 }).observe(box);
+})();
 // Assurance inspector: actual state transitions over a fixed local transaction.
 let layer=0, checked=false, rollback=false, discovered=false, regression=false, inspectorReceipt=null, inspectorBusy=false, policySource='Refunds over $50 require approval.';
 let workflowState={balance:700,recordStatus:'refunded',emailSent:true};

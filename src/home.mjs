@@ -61,9 +61,18 @@ export const home = `
   </div>
 </section>
 
+<section class="h-sec h-you" id="is-this-you" aria-labelledby="you-h">
+  <div class="h-head"><h2 id="you-h">Is this you?</h2><p>People find Panel by their situation, not their software.</p></div>
+  <div class="h-you-grid">
+    <article><h3>You run support bots for client accounts</h3><p class="h-risk">One bot per client, each allowed to refund, discount or email. A bad night on one account is your call to make the next morning.</p><p>Give each client its own limits. Anything over them waits for a person, and every decision is on a record you can show the client.</p></article>
+    <article><h3>Your agent issues refunds through Stripe</h3><p class="h-risk">Each refund looks fine. The problem is twenty of them in ten minutes, or one for ten times the order.</p><p>Set a per-refund limit and a running total per hour. Refunds over either wait for someone to approve them.</p></article>
+    <article><h3>Your agent writes to the CRM</h3><p class="h-risk">It updates contacts, deals and notes. One wrong instruction and it deletes or overwrites the wrong customers.</p><p>Block deletes outright, and hold changes you want a person to see first. Tools you never listed can't be used at all.</p></article>
+  </div>
+</section>
+
 <section class="h-sec h-stopped" id="stopped" aria-labelledby="stopped-h">
   <div class="h-story">
-    <div class="h-story-copy"><h2>Eight $40 refunds. Each one allowed. Together, $120 over budget.</h2>
+    <div class="h-story-copy"><h2 id="stopped-h">Eight $40 refunds. Each one allowed. Together, $120 over budget.</h2>
     <p>Your support agent sends eight customers a $40 refund at the same moment. Each refund is under your $100 limit, so each one, checked on its own, goes through: $320 out of an hourly refund budget of $200. Panel keeps the running total. It lets the first five through and stops the last three before any money moves.</p></div>
     <figure class="h-chart">
       <figcaption><b>Eight $40 refunds, one hourly budget of $200</b><span>Bars show the running total.</span></figcaption>
@@ -75,22 +84,12 @@ export const home = `
       <p class="h-legend"><span><i class="ok"></i>Went through: refunds 1 to 5</span><span><i class="no"></i>Stopped before any money moved: refunds 6, 7, 8</span></p>
     </figure>
   </div>
-  <div class="h-head"><h2 id="stopped-h">What it would have stopped</h2><p>Four things an agent can do on a bad afternoon, and what Panel does about each. Every one comes from a rule you write.</p></div>
-  <ul class="h-stops">
-      <li><span class="badge block">Stopped</span><h3>Refunds 6, 7 and 8</h3><p>$40 each, each under the $100 limit. The first five had used the hour's $200, so these three never ran.</p></li>
+  <p class="h-also-h">It would also have stopped</p>
+  <ul class="h-stops h-stops-3">
       <li><span class="badge ask">Waits for you</span><h3>A $500 refund</h3><p>Over the $50 limit you set. The agent is told it's waiting; the money moves only if a person approves.</p></li>
       <li><span class="badge block">Stopped</span><h3>Deleting customer records</h3><p>Your rule says never. The agent is told no, and the record of that refusal is kept.</p></li>
       <li><span class="badge ask">Flagged</span><h3>A customer email that can't be unsent</h3><p>A refund can be reversed later. An email can't. Panel tells you which steps of a job can be undone before you approve it.</p></li>
   </ul>
-</section>
-
-<section class="h-sec h-you" id="is-this-you" aria-labelledby="you-h">
-  <div class="h-head"><h2 id="you-h">Is this you?</h2><p>People find Panel by their situation, not their software.</p></div>
-  <div class="h-you-grid">
-    <article><h3>You run support bots for client accounts</h3><p class="h-risk">One bot per client, each allowed to refund, discount or email. A bad night on one account is your call to make the next morning.</p><p>Give each client its own limits. Anything over them waits for a person, and every decision is on a record you can show the client.</p></article>
-    <article><h3>Your agent issues refunds through Stripe</h3><p class="h-risk">Each refund looks fine. The problem is twenty of them in ten minutes, or one for ten times the order.</p><p>Set a per-refund limit and a running total per hour. Refunds over either wait for someone to approve them.</p></article>
-    <article><h3>Your agent writes to the CRM</h3><p class="h-risk">It updates contacts, deals and notes. One wrong instruction and it deletes or overwrites the wrong customers.</p><p>Block deletes outright, and hold changes you want a person to see first. Tools you never listed can't be used at all.</p></article>
-  </div>
 </section>
 
 <section class="h-sec h-ladder" id="start" aria-labelledby="ladder-h">
