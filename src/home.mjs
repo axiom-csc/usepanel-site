@@ -10,22 +10,25 @@ export const home = `
   <div class="h-hero-grid">
   <div class="h-hero-copy">
     <p class="h-kicker">For teams whose AI agent can refund, email or change customer records</p>
-    <h1 class="h-h1">Eight $40 refunds. Each one allowed. Together, $120 over budget.</h1>
-    <p class="h-lede">Your support agent sends eight customers a $40 refund at the same moment. Each refund is under your $100 limit, so each one, checked on its own, goes through: $320 out of an hourly refund budget of $200. Panel keeps the running total. It lets the first five through and stops the last three before any money moves.</p>
-    <p class="h-what">Panel sits between your AI agent and the things it can do (refunds, customer emails, your CRM) and checks every action against rules you set, before it happens. Anything over a limit waits for a person.</p>
-    <p class="h-also"><b>It would also have</b> held a $500 refund until someone approved it, refused to delete customer records, and warned that a customer email can’t be unsent.</p>
-    <div class="h-actions"><a class="btn" href="#demo">Try it: stop a refund yourself</a><a class="btn ghost" href="/crash-test">See what your agent could do</a></div>
+    <h1 class="h-h1">Approve what your AI agent does, before it does it.</h1>
+    <p class="h-lede">Panel sits between your agent and the things it can do: refunds, customer emails, your CRM. Every action is checked against rules you write. Anything over a limit waits for a person.</p>
+    <div class="h-actions"><a class="btn" href="#demo">Try the demo</a><a class="btn ghost" href="/crash-test">Crash-test your agent</a></div>
+    <ul class="h-trust" aria-label="About Panel"><li>Open source (MIT)</li><li>Self-hosted</li><li>Fails closed</li><li>Signed receipts</li></ul>
     <p class="h-eng"><a href="/how-it-works">For engineers: architecture, security and docs &rarr;</a></p>
   </div>
-    <figure class="h-chart h-chart-hero">
-      <figcaption><b>Eight $40 refunds, one hourly budget of $200</b><span>Bars show the running total.</span></figcaption>
-      <div class="h-bars" role="img" aria-label="Eight $40 refunds against a $200 hourly budget. Refunds 1 to 5 bring the total to exactly $200 and go through. Refunds 6, 7 and 8 would take it to $240, $280 and $320, and are stopped.">
-        <div class="h-cap"><span>$200 budget</span></div>
-        ${[40, 80, 120, 160, 200, 240, 280, 320].map((v, i) => `<div class="h-bar ${i < 5 ? 'ok' : 'no'}" style="height:${(v / 320) * 100}%"><span>$${v}</span></div>`).join('')}
-      </div>
-      <div class="h-bar-labels" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<span>${n}</span>`).join('')}</div>
-      <p class="h-legend"><span><i class="ok"></i>Went through: refunds 1 to 5</span><span><i class="no"></i>Stopped before any money moved: refunds 6, 7, 8</span></p>
-    </figure>
+  <figure class="h-film" id="dashboard" aria-labelledby="film-left">
+    <div class="film-frame">
+     <video id="film-video" muted playsinline loop autoplay preload="metadata" poster="/assets/video/dashboard-poster.jpg" width="1600" height="900">
+      <source src="/assets/video/dashboard.webm" type="video/webm"><source src="/assets/video/dashboard.mp4" type="video/mp4">
+     </video>
+    </div>
+    <figcaption class="h-film-cap"><p class="film-say" id="film-left" aria-live="polite">An agent asks to refund $60.</p><p class="film-why" id="film-right">Panel holds it: 60 is over the $50 limit. The reviewer sees the rule that fired, the agent, exactly what it asked for, and the running total: 120 + 60 = 180 of 200.</p></figcaption>
+    <div class="film-steps" hidden>
+     <span data-at="0" data-left="An agent asks to refund $60." data-right="Panel holds it: 60 is over the $50 limit. The reviewer sees the rule that fired, the agent, exactly what it asked for, and the running total: 120 + 60 = 180 of 200."></span>
+     <span data-at="9.1" data-left="A person decides." data-right="Unlock once with the approval PIN, then Approve or Deny. Nothing is pre-selected, and both choices take the same steps."></span>
+     <span data-at="17.9" data-left="Approved, and on the record." data-right="The queue is empty and the decision is counted, including how long the reviewer looked before deciding."></span>
+    </div>
+  </figure>
   </div>
   <div class="hero-stage">
   <div class="hero-product" id="demo" data-ui>
@@ -59,6 +62,19 @@ export const home = `
 </section>
 
 <section class="h-sec h-stopped" id="stopped" aria-labelledby="stopped-h">
+  <div class="h-story">
+    <div class="h-story-copy"><h2>Eight $40 refunds. Each one allowed. Together, $120 over budget.</h2>
+    <p>Your support agent sends eight customers a $40 refund at the same moment. Each refund is under your $100 limit, so each one, checked on its own, goes through: $320 out of an hourly refund budget of $200. Panel keeps the running total. It lets the first five through and stops the last three before any money moves.</p></div>
+    <figure class="h-chart">
+      <figcaption><b>Eight $40 refunds, one hourly budget of $200</b><span>Bars show the running total.</span></figcaption>
+      <div class="h-bars" role="img" aria-label="Eight $40 refunds against a $200 hourly budget. Refunds 1 to 5 bring the total to exactly $200 and go through. Refunds 6, 7 and 8 would take it to $240, $280 and $320, and are stopped.">
+        <div class="h-cap"><span>$200 budget</span></div>
+        ${[40, 80, 120, 160, 200, 240, 280, 320].map((v, i) => `<div class="h-bar ${i < 5 ? 'ok' : 'no'}" style="height:${(v / 320) * 100}%"><span>$${v}</span></div>`).join('')}
+      </div>
+      <div class="h-bar-labels" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<span>${n}</span>`).join('')}</div>
+      <p class="h-legend"><span><i class="ok"></i>Went through: refunds 1 to 5</span><span><i class="no"></i>Stopped before any money moved: refunds 6, 7, 8</span></p>
+    </figure>
+  </div>
   <div class="h-head"><h2 id="stopped-h">What it would have stopped</h2><p>Four things an agent can do on a bad afternoon, and what Panel does about each. Every one comes from a rule you write.</p></div>
   <ul class="h-stops">
       <li><span class="badge block">Stopped</span><h3>Refunds 6, 7 and 8</h3><p>$40 each, each under the $100 limit. The first five had used the hour's $200, so these three never ran.</p></li>
@@ -86,25 +102,6 @@ export const home = `
     <li class="h-offer"><span class="h-n">4</span><div><h3>Let Naren set it up with you</h3><p>Email Naren, who builds Panel. He'll write your rule file with you and set up shadow mode in five minutes. After 48 hours you see exactly what Panel would have stopped. Free, and no passwords or API keys are needed to start.</p></div><a class="btn" href="#audit">Book the 5-minute setup</a></li>
     <li><span class="h-n">5</span><div><h3>Turn enforcement on</h3><p>Now Panel actually stops things. Free and self-hosted for one team. The Team plan ($149 a month, flat, early access) adds a hosted approval inbox and a year of records.</p></div><a class="btn ghost" href="/pricing">See pricing</a></li>
   </ol>
-</section>
-
-<section class="film-band" id="dashboard" aria-labelledby="film-h">
- <h2 id="film-h">One held refund, start to finish.</h2>
- <div class="film">
-  <div class="film-side film-left"><p class="film-say" id="film-left" aria-live="polite">An agent asks to refund $60.</p></div>
-  <figure class="film-frame">
-   <video id="film-video" muted playsinline loop preload="metadata" poster="/assets/video/dashboard-poster.jpg" width="1600" height="900" aria-describedby="film-note">
-    <source src="/assets/video/dashboard.webm" type="video/webm"><source src="/assets/video/dashboard.mp4" type="video/mp4">
-   </video>
-  </figure>
-  <div class="film-side film-right"><p class="film-why" id="film-right">Panel holds it: 60 is over the $50 limit. The reviewer sees the rule that fired, the agent, exactly what it asked for, and the running total: 120 + 60 = 180 of 200.</p></div>
- </div>
- <div class="film-steps" hidden>
-  <span data-at="0" data-left="An agent asks to refund $60." data-right="Panel holds it: 60 is over the $50 limit. The reviewer sees the rule that fired, the agent, exactly what it asked for, and the running total: 120 + 60 = 180 of 200."></span>
-  <span data-at="9.1" data-left="A person decides." data-right="Unlock once with the approval PIN, then Approve or Deny. Nothing is pre-selected, and both choices take the same steps."></span>
-  <span data-at="17.9" data-left="Approved, and on the record." data-right="The queue is empty and the decision is counted, including how long the reviewer looked before deciding."></span>
- </div>
- <p class="meta film-note" id="film-note">Recorded from Panel's own dashboard on a laptop: the real product. Only the payment system behind it is pretend.</p>
 </section>
 
 <section class="h-sec h-proof" id="proof" aria-labelledby="proof-h">

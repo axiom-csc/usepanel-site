@@ -415,3 +415,25 @@
 .home .h-legend span{display:inline-flex;align-items:center;gap:6px}
 .home .h-legend i.no{margin-left:0}
 .home .h-legend{gap:6px 18px}
+
+/* ===== 2026-12-22 hero: copy left, dashboard recording right ===== */
+.home .h-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;gap:clamp(32px,4.5vw,72px)!important;align-items:center}
+.home .h-hero-copy{max-width:600px}
+.home .h-h1{font-size:clamp(38px,4.8vw,68px)!important;max-width:13ch}
+.home .h-lede{max-width:46ch;color:var(--fg-2)!important}
+.home .h-actions{margin-top:32px}
+.home .h-trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:28px 0 0;padding:0;font-size:14px;color:var(--fg-2)}
+.home .h-trust li{display:inline-flex;align-items:center;gap:8px}
+.home .h-trust li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.home .h-film{margin:0;min-width:0}
+.home .h-film .film-frame video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--radius-win);background:#fafaf9;border:1px solid var(--line-2);box-shadow:0 1px 2px rgba(16,24,40,.06),0 18px 48px -20px rgba(16,24,40,.28)}
+.home .h-film-cap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px 20px;align-items:start;margin-top:18px;min-height:6.5em}
+.home .h-film-cap .film-say{font-size:17px!important;line-height:1.3!important}
+.home .h-film-cap .film-why{font-size:14px!important;line-height:1.5!important}
+.home .h-film-cap .film-note{grid-column:1/-1;margin:4px 0 0!important;font-size:12px!important;color:var(--fg-3)!important}
+.home .h-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,4.5vw,72px);align-items:center;margin-bottom:clamp(64px,8vw,112px)}
+.home .h-story h2{font-size:var(--t-head)!important;line-height:1.08!important;letter-spacing:-.03em;margin:0 0 18px!important;text-wrap:balance}
+.home .h-story p{font-size:17px;line-height:1.55;color:var(--fg-2);margin:0;max-width:52ch}
+.home .h-story .h-chart{min-height:400px}
+@media(max-width:1000px){.home .h-hero-grid,.home .h-story{grid-template-columns:1fr!important}.home .h-story .h-chart{min-height:340px}}
+@media(max-width:600px){.home .h-film-cap{grid-template-columns:1fr}}
