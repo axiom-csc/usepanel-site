@@ -108,7 +108,7 @@ const oldPages = [
     desc: 'Authorization layer results on real gpt-4.1 agents (940 task-runs), the scoring artifacts, the claim blocker, latency, and the earlier support-bot results, with every limit.',
     body: `
 <div class="narrow page-head"><h1 class="page-h1">Results so far</h1>
-<p class="lede">Two sections: the authorization layer on real models, then the support-bot guard. Every test was written and hashed before it ran, by the same person who wrote the rules, so treat these as early numbers. The limits are listed at the end of each section.</p></div>
+<p class="lede"><strong>How we tested:</strong> results from 940 sandboxed agent runs (GPT-4.1, GPT-4.1-mini), then the support-bot guard. Each test was written and hashed before it ran, by the same person who wrote the rules; limits close each section.</p></div>
 
 <section><div class="narrow prose">
 <h2 id="firewall">1. Authorization layer, real models</h2>
