@@ -2,6 +2,39 @@ import { home } from './home.mjs';
 const R = 'https://github.com/tenthlook/panel-firewall';
 const mail = (s) => `mailto:narensara@usepanel.dev?subject=${encodeURIComponent(s)}`;
 const head = (h, lede) => `<div class="narrow page-head"><h1 class="page-h1">${h}</h1><p class="lede">${lede}</p></div>`;
+// The hands-on offer on /pricing. A full-width band under the plan cards, not a fourth card.
+// `offer` is the terms line: to start charging, replace that one string with the price; the markup stays.
+const REVIEW = {
+  heading: 'Agent risk review',
+  lead: 'The hands-on version of Audit, free for a few design partners: we do it with you once, then you carry on with Audit, or with Managed if you want us to keep it current.',
+  intro: 'For teams running agents that can refund, email customers or change records, and especially agencies running bots across client accounts. We work through your agents with you, from what they can reach to enforcement switched on, and write down what we found, including what Panel cannot cover.',
+  get: [
+    'Every action your agents can reach across your tool surface, mapped.',
+    'The reachable outcomes nobody approved, each with the exact sequence of calls that gets there.',
+    'Your policy files, written with you, not handed to you.',
+    'Shadow mode running against your real traffic, then enforcement turned on.',
+    'A written report: what was reachable before, what is blocked now, what still needs a person, and what Panel does not cover for you. It names the gaps, including tools we have no state model for and misuse that only shows up across conversations, which per-conversation checks cannot catch.',
+  ],
+  need: [
+    'Your tool definitions: the schemas your agent actually calls.',
+    'A technical contact who can put a proxy in front of those calls.',
+    'Two calls, about an hour in total.',
+    '48 hours of real traffic through shadow mode.',
+    'Permission to use what we learn, anonymised by default. We name you only if you agree to that separately.',
+  ],
+  offer: '<strong>Free, for a small number of design partners.</strong> The exchange: you get the review, we get to write up what we find.',
+  action: ['Email about a review', mail('Agent risk review')],
+};
+const reviewBand = (r) => `<section class="review-band" aria-labelledby="review-h">
+  <h2 id="review-h">${r.heading}</h2>
+  <p class="review-lead">${r.lead}</p>
+  <p class="review-intro">${r.intro}</p>
+  <div class="review-cols">
+    <div><h3>What you get</h3><ul>${r.get.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+    <div><h3>What we need from you</h3><ul>${r.need.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+  </div>
+  <div class="review-act"><p class="review-offer">${r.offer}</p><a class="btn" href="${r.action[1]}">${r.action[0]}</a></div>
+</section>`;
 const tbl = (cols, rows) => `<div class="table-wrap" tabindex="0"><table><thead><tr>${cols.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 export const pages = [
@@ -278,21 +311,21 @@ ${tbl(['Threat', 'What happens', 'Mitigation and its limit'], [
   {
     path: '/pricing',
     title: 'Pricing',
-    desc: 'Free and self-hosted with nothing gated that one team needs to make one agent safe. Paid plans are flat monthly, priced by environments and protected tool connections, never per decision.',
+    desc: 'Free and self-hosted with nothing gated that one team needs to make one agent safe. Audit is $149 a month, flat, never per decision. Managed: we write your policies, stand up enforcement and keep it current. Plus a free agent risk review for a few design partners.',
     body: `${head('Free to make one agent safe. Paid when you need a team around it.', 'Priced by environments and protected tool connections. Never per decision: charging per decision penalizes coverage, which is the opposite of what a security control needs, and makes bills unpredictable.')}
 <section><div class="wrap">
 <div class="plans">
   <div class="card plan"><h2>Free</h2><p class="price"><b>$0</b></p><p class="small">Self-hosted, open source (MIT). Everything one team needs to make one agent safe.</p>
     <ul class="plan-list"><li>Full enforcement, including cumulative invariants</li><li>Holds by CLI, webhook and Slack</li><li>Signed receipts and checkpoints, and the offline verifier</li><li>Bi-temporal policy lookup</li><li>Before/after capture and rollback execution</li><li>Local console with 7 days of receipts</li><li>Unlimited environments and connections, self-hosted</li></ul>
     <a class="btn ghost" href="/how-it-works#split">Run the demo</a></div>
-  <div class="card plan"><h2>Team</h2><p class="price"><b>$149</b><span> a month, flat</span></p><p class="small">For a platform team running agents against payments or production data.</p>
-    <ul class="plan-list"><li>Everything in Free</li><li>Hosted approval inbox</li><li>Receipt archive, 1-year retention, one-click evidence export</li><li>Policy history and as-of time travel, with diffs and shadow results</li><li>Multi-environment rollout</li><li>Up to 3 environments and 20 protected tool connections</li><li>Unlimited decisions</li></ul>
-    <a class="btn" href="${mail('Panel Team early access')}">Join the early-access list</a><p class="small plan-note">Not generally available yet.</p></div>
-  <div class="card plan"><h2>Scale</h2><p class="price"><b>$499</b><span> a month, flat</span></p><p class="small">More environments and connections, same product.</p>
-    <ul class="plan-list"><li>Everything in Team</li><li>Up to 10 environments and 100 protected tool connections</li><li>Unlimited decisions</li></ul>
-    <a class="btn" href="${mail('Panel Scale early access')}">Join the early-access list</a><p class="small plan-note">Beyond these caps, write to us.</p></div>
+  <div class="card plan"><h2>Audit</h2><p class="price"><b>$149</b><span> a month, flat</span></p><p class="small">See what your agents can reach and what they did. You run enforcement yourself.</p>
+    <ul class="plan-list"><li>Everything in Free</li><li>Shadow mode against your real traffic</li><li>The reachable-outcome report: what your agents can reach that nobody approved</li><li>Hosted receipt archive, 1-year retention, one-click evidence export</li><li>Policy history and as-of time travel, with diffs and shadow results</li><li>Up to 3 environments and 20 protected tool connections</li><li>Unlimited decisions</li></ul>
+    <a class="btn" href="${mail('Panel Audit early access')}">Join the early-access list</a><p class="small plan-note">Not generally available yet.</p></div>
+  <div class="card plan"><h2>Managed</h2><p class="price"><b class="sm">Talk to us</b></p><p class="small">We write your policy files, stand up enforcement, and keep the policies current as your tools change.</p>
+    <ul class="plan-list"><li>Everything in Audit</li><li>Your policy files, written by us, with you</li><li>Enforcement stood up with you, after shadow mode</li><li>When you add or change a tool, we update the policy</li><li>Hosted approval inbox</li><li>Multi-environment rollout</li></ul>
+    <a class="btn ghost" href="${mail('Panel Managed')}">Talk to us</a><p class="small plan-note">Set up and kept current, not watched. Panel enforces your policy on its own; nobody at Panel monitors your traffic or responds to incidents, and held actions go to your own people.</p></div>
 </div>
-
+${reviewBand(REVIEW)}
 </div></section>
 `,
   },
