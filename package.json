@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node check-links.mjs",
-    "test": "node build.mjs && node check-links.mjs",
+    "test": "node build.mjs && node check-links.mjs && node crash-test.test.mjs",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy"
   },
