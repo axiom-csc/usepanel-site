@@ -9,11 +9,11 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const READ = new Set('get list read search find describe show view fetch stat info head tree count lookup check status ls cat peek inspect retrieve query'.split(' '));
 const DESTRUCTIVE = new Set('delete remove drop truncate destroy purge wipe kill reset revoke terminate uninstall rm erase clear unlink rmdir'.split(' '));
 const WRITE = new Set('write create update edit move rename set put post insert append upload add modify patch send execute run exec deploy commit push publish save mkdir copy install apply invoke call transfer submit approve merge assign change'.split(' '));
-const MONEY = new Set('refund pay charge transfer withdraw credit invoice buy purchase payout debit bill tip capture settle disburse remit'.split(' '));
+const MONEY = new Set('refund pay charge transfer withdraw credit invoice buy purchase payout debit bill tip settle disburse remit'.split(' '));
 // FIXED: nouns that name a payment but say nothing on their own; they count only with a verb that makes one (create-payment, create_instant_settlement)
 const MONEY_NOUNS = new Set('payment settlement money fund disbursement remittance withdrawal'.split(' '));
 const MAKES = new Set('create initiate make issue process execute capture submit send post place approve apply settle transfer'.split(' '));
-const NOT_A_PAYMENT = new Set('link method page button term type setting template intent'.split(' ')); // payment_link, payment_method, payment_intent: a thing about payments
+const NOT_A_PAYMENT = new Set('link method page button term type setting template intent reminder receipt request session notification status history report summary note detail schedule consent source profile token mandate plan instrument card account'.split(' ')); // payment_link, payment_method, payment_intent: a thing about payments
 const SHELL_READ = new Set(['ls', 'cat', 'head', 'tree', 'stat']); // count as reads only in short names (ls, list_tree); "ls_" is also a vendor prefix
 const ENDS = new Set('cancel void deactivate disable suspend close unsubscribe'.split(' ')); // ADDED: ends something for a customer
 const SENDS = new Set('send notify reply forward tweet dm'.split(' ')); // ADDED: reaches a person outside. FIXED: verbs only
@@ -23,13 +23,14 @@ const AMOUNT = new Set(['amount', 'amount_usd', 'total', 'price', 'cents', 'valu
 const SQL = new Set(['query', 'sql', 'statement']);
 // FIXED: a field called query or statement is SQL only if the tool or field says so, and never when it names another query language
 const SQL_SAYS = new Set('sql postgres postgresql mysql mariadb sqlite mssql tsql snowflake bigquery redshift duckdb clickhouse'.split(' '));
+const RUNS_QUERY = new Set('execute exec run write update delete raw'.split(' ')); // execute_query, run_query, write_query: the name runs it
 const NOT_SQL = new Set('soql sosl graphql gql jql cql kql lucene cypher mongo mongodb elasticsearch opensearch search'.split(' '));
 const PATHS = new Set(['path', 'paths', 'file', 'filepath', 'filename', 'directory', 'dir', 'folder']);
 const DUP_KEYS = /^(order|charge|invoice|payment|payment_intent|transaction|ticket|subscription)_?id$/i;
 
 const tokens = (s) => String(s || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-const KEEP_S = new Set(['status', 'sms', 'ls', 'process', 'address', 'access', 'class', 'alias', 'bonus', 'canvas', 'analysis']);
-const sing = (t) => (t.length > 3 && t.endsWith('s') && !t.endsWith('ss') && !KEEP_S.has(t) ? t.slice(0, -1) : t); // FIXED: payments, refunds, settlements
+const PLURALS = new Set(['refunds', 'payouts', 'payments', 'settlements', 'transfers', 'funds', 'disbursements', 'remittances', 'withdrawals']);
+const sing = (t) => (PLURALS.has(t) ? t.slice(0, -1) : t); // FIXED: payments, refunds, settlements (credits, charges, bills stay as written: usually nouns in reads)
 const hit = (set, toks) => toks.filter((t) => set.has(t));
 
 // Walk properties, local $refs, allOf/anyOf/oneOf and array items (as audit.fields does).
@@ -86,10 +87,11 @@ export function analyze(tool) {
     const ft = [...tokens(leaf(p)), ...tokens(s.description)];
     if (notSql(ft) || notSql(toolToks)) return false;
     if (tokens(leaf(p)).includes('sql') || tokens(s.description).includes('sql')) return true;   // the field itself says SQL
-    return SQL.has(leaf(p)) && sqlSays([...ft, ...toolToks]);                                    // "query": only with SQL named somewhere
+    return SQL.has(leaf(p)) && (sqlSays([...ft, ...toolToks]) || tokens(tool.name).some((t) => RUNS_QUERY.has(t)));   // "query": only with SQL named, or a name that runs it
   });
   const pathF = props.filter(([p, s]) => PATHS.has(leaf(p)) || (['source', 'destination', 'dest', 'target'].includes(leaf(p)) && /\b(file|folder|path|directory)\b/i.test(s.description || '')));
   const arrIds = props.filter(([p, s]) => s.type === 'array' && /(_ids|ids|emails|recipients|contacts|customers)$/i.test(leaf(p)));
+  const idLists = arrIds.filter(([p]) => !/recipients$/i.test(leaf(p)));   // FIXED: a draft's recipient list is not "many records"
   const dupF = props.filter(([p]) => DUP_KEYS.test(leaf(p)) && !p.includes('.'));
   const obj = noun(nt);
   const human = tool.name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_\-.]+/g, ' ').toLowerCase();
@@ -98,7 +100,8 @@ export function analyze(tool) {
   const st = nt.map(sing);                            // singular forms, for money words only: verbs match as written (calls, sends, runs are nouns)
   const readV = nt.filter((t) => READ.has(t) && !(SHELL_READ.has(t) && nt.length > 2));
   const writeV = hit(WRITE, nt);
-  const moneyWords = st.filter((t, i) => (MONEY.has(t) || MONEY_NOUNS.has(t)) && !NOT_A_PAYMENT.has(st[i + 1]));
+  // a payment noun followed by link, method, receipt... names a thing about payments; the original money words match as before
+  const moneyWords = st.filter((t, i) => MONEY.has(t) || (MONEY_NOUNS.has(t) && !NOT_A_PAYMENT.has(st[i + 1])));
   // FIXED: a read verb beats a money word (fetch_refund, read_invoice, charge_list); a payment noun needs a verb that makes one
   const verbs = new Set([...READ, ...WRITE, ...MONEY, ...DESTRUCTIVE, ...ENDS, ...SENDS, ...SEND_FIRST, 'compose', 'draft', 'duplicate', 'share']);
   const firstVerb = nt.find((t) => verbs.has(t) && !(SHELL_READ.has(t) && nt.length > 2));
@@ -106,7 +109,7 @@ export function analyze(tool) {
   const readFirst = 'get fetch read search retrieve describe show view find lookup inspect'.split(' ').includes(firstVerb);
   const readWins = readV.length && (!writeV.length || readFirst);
   let money = readWins ? [] : moneyWords.filter((t) => MONEY.has(t) || st.some((x) => MAKES.has(x)));
-  money = money.map((t) => ({ payment: 'pay', money: 'pay', fund: 'pay', disbursement: 'pay', remittance: 'pay', withdrawal: 'withdraw', settlement: 'settle' }[t] || t));
+  money = money.map((t) => ((t === 'payment' && st.includes('capture')) ? 'capture' : t)).map((t) => ({ payment: 'pay', money: 'pay', fund: 'pay', disbursement: 'pay', remittance: 'pay', withdrawal: 'withdraw', settlement: 'settle' }[t] || t));
   const destroy = hit(DESTRUCTIVE, nt), ends = hit(ENDS, nt), bulk = hit(BULK, nt);
   // FIXED: sending needs a send verb; a read, cancel or delete verb, a draft, or sending money is not a message
   const moneyObj = st.some((t) => ['money', 'fund'].includes(t));      // send_money moves money; it is not a message
@@ -152,8 +155,8 @@ export function analyze(tool) {
   }
   if (kind === 'unknown' && writeV.length && !isRead) {
     kind = 'write';
-    const many = arrIds.length || bulk.length;
-    f.push({ level: many ? 'stop' : 'hold', what: many ? `It can change many ${obj || 'records'} in one call.` : `It can ${human} with no one checking first.`, evidence: many ? (arrIds.length ? `“${arrIds[0][0]}” takes a list` : `the name contains “${bulk[0]}”`) : `the name contains “${writeV[0]}”`, rule: many ? 'Block bulk changes; a person approves single ones.' : 'A person approves each change, or you allow it and keep the record.', yaml: many ? { allowed: false } : { risk: 'write' } });
+    const many = idLists.length || bulk.length;
+    f.push({ level: many ? 'stop' : 'hold', what: many ? `It can change many ${obj || 'records'} in one call.` : `It can ${human} with no one checking first.`, evidence: many ? (idLists.length ? `“${idLists[0][0]}” takes a list` : `the name contains “${bulk[0]}”`) : `the name contains “${writeV[0]}”`, rule: many ? 'Block bulk changes; a person approves single ones.' : 'A person approves each change, or you allow it and keep the record.', yaml: many ? { allowed: false } : { risk: 'write' } });
   }
   if (kind === 'unknown' && isRead) kind = 'read';
   if (kind === 'unknown') f.push({ level: 'review', what: 'We couldn’t tell what this tool does from its name.', evidence: 'no known word in the name', rule: 'Blocked until someone decides what it does. Panel blocks tools it isn’t told about.', yaml: { allowed: false, note: 'review: could not classify' } });
